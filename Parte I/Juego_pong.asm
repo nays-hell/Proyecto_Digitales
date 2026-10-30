@@ -411,7 +411,7 @@ dibujar_pantalla_inicio: #pura decoracion
 	addi sp, sp, 4
 	jr ra
 
-
+ 
 
 ################ LIMPIEZA ###################	
 limpiar_tablero:
