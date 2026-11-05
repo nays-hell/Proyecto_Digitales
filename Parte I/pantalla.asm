@@ -1,11 +1,39 @@
 # ==========================================================================
-# pantalla.s  -  Rutinas graficas del Pong sobre el Bitmap Display de RARS
+# Rutinas graficas del Pong sobre el Bitmap Display de RARS
 # ==========================================================================
-# RESPONSABILIDAD: unicamente DIBUJAR. No lee teclas, no mueve objetos, no
+# unicamente DIBUJAR. No lee teclas, no mueve objetos, no
 # decide colisiones ni puntos. Quien llama dice QUE dibujar y DONDE.
+#
+#
+# ENSAMBLADO: este archivo se ensambla junto a main.s y variables.s
+# (Settings -> Assemble all files in directory).
+#
+# CONVENCION GENERAL DE LAS RUTINAS
+#   - Argumentos en a0-a3; ninguna rutina devuelve valores.
+#   - Los registros s0-s7 SIEMPRE se preservan (si una rutina usa alguno, lo
+#     guarda en la pila), asi el estado del bucle principal no se pierde.
+#   - ra se preserva en las rutinas que llaman a otras (jal).
+#   - t0-t3 y a0-a3 pueden quedar modificados: se indica en cada rutina.
+#
+# RUTINAS
+#   limpiar_tablero          pinta de negro toda la pantalla
+#   dibujar_punto            pinta un pixel (x, y, color)
+#   borrar_punto             pinta un pixel de negro (x, y)
+#   dibujar_linea_h          linea horizontal
+#   dibujar_linea_v          linea vertical
+#   pintar_paleta            dibuja una paleta completa (x, y superior, color)
+#   dibujar_marcador         dibuja los puntos de un jugador
+#   dibujar_marcadores       dibuja los puntos de ambos jugadores
+#   dibujar_pantalla_inicio  titulo PONG con lineas decorativas
+#   dibujar_escena_inicial   marcadores + paletas + pelota al empezar ronda
+#   dibujar_pantalla_fin     "P1 WINS" / "P2 WINS"
+#
+# NOTA: no hace falta una rutina "inicializar_pantalla". El Bitmap Display no
+# tiene registros de configuracion: se configura a mano en RARS (ver
+# constantes.s) y la memoria a partir de gp ya es la pantalla.
+# ==========================================================================
 
-
-.include "constantes.s"
+.include "constantes.asm"
 
 .text
 
@@ -206,6 +234,33 @@ dibujar_marcador:
 	lw s1, 8(sp)
 	lw s2, 12(sp)
 	addi sp, sp, 16
+	jr ra
+
+
+# --------------------------------------------------------------------------
+# dibujar_marcadores
+#   Dibuja el marcador de los dos jugadores leyendo p1_score y p2_score.
+#   Se llama en cada cuadro del juego: asi la pelota nunca deja un punto del
+#   marcador borrado al pasar por encima.
+#   Entrada : ninguna
+#   Salida  : ninguna
+#   Modifica: a0, a1, a2, t0, t1
+# --------------------------------------------------------------------------
+.globl dibujar_marcadores
+dibujar_marcadores:
+	addi sp, sp, -4
+	sw ra, 0(sp)
+
+	lw a0, p1_score
+	li a1, PUNT_COL_P1
+	jal dibujar_marcador
+
+	lw a0, p2_score
+	li a1, PUNT_COL_P2
+	jal dibujar_marcador
+
+	lw ra, 0(sp)
+	addi sp, sp, 4
 	jr ra
 
 
@@ -435,13 +490,7 @@ dibujar_escena_inicial:
 	mv s2, a2                   # x pelota
 	mv s3, a3                   # y pelota
 
-	lw a0, p1_score
-	li a1, PUNT_COL_P1
-	jal dibujar_marcador
-
-	lw a0, p2_score
-	li a1, PUNT_COL_P2
-	jal dibujar_marcador
+	jal dibujar_marcadores
 
 	li a0, JUG_1_PX
 	mv a1, s0
@@ -464,4 +513,302 @@ dibujar_escena_inicial:
 	lw s2, 12(sp)
 	lw s3, 16(sp)
 	addi sp, sp, 20
+	jr ra
+
+
+# --------------------------------------------------------------------------
+# dibujar_pantalla_fin
+#   Escribe "P1 WINS" o "P2 WINS" en blanco. No limpia la pantalla: llamar
+#   antes a limpiar_tablero.
+#   Entrada : a0 = numero del ganador (JUGADOR_1 o JUGADOR_2)
+#   Salida  : ninguna
+#   Modifica: a0-a3, t0, t1    (s0 se guarda y restaura)
+# --------------------------------------------------------------------------
+.globl dibujar_pantalla_fin
+dibujar_pantalla_fin:
+	addi sp, sp, -8
+	sw ra, 0(sp)
+	sw s0, 4(sp)
+
+	mv s0, a0                   # ganador
+
+	# ---- Digito del jugador ------------------------------------------------
+	li t0, JUGADOR_1
+	bne s0, t0, .fin_digito_2
+
+	.fin_digito_1:
+		li a0, FIN_NUM_X
+		li a1, FIN_NUM_Y
+		addi a1, a1, 1
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 1
+		li a1, FIN_NUM_Y
+		lw a2, color_blanco
+		li a3, FIN_NUM_Y
+		addi a3, a3, FIN_NUM_H
+		jal dibujar_linea_v
+
+		li a0, FIN_NUM_X
+		li a1, FIN_NUM_Y
+		addi a1, a1, FIN_NUM_H
+		lw a2, color_blanco
+		addi a3, a0, 2
+		jal dibujar_linea_h
+		j .fin_letra_p
+
+	.fin_digito_2:
+		li a0, FIN_NUM_X
+		li a1, FIN_NUM_Y
+		addi a1, a1, 1
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 1
+		li a1, FIN_NUM_Y
+		lw a2, color_blanco
+		addi a3, a0, 2
+		jal dibujar_linea_h
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 4
+		li a1, FIN_NUM_Y
+		addi a1, a1, 1
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 3
+		li a1, FIN_NUM_Y
+		addi a1, a1, 2
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 2
+		li a1, FIN_NUM_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		addi a0, a0, 1
+		li a1, FIN_NUM_Y
+		addi a1, a1, 4
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_NUM_X
+		li a1, FIN_NUM_Y
+		addi a1, a1, FIN_NUM_H
+		lw a2, color_blanco
+		addi a3, a0, 4
+		jal dibujar_linea_h
+
+	# ---- Letra P -----------------------------------------------------------
+	.fin_letra_p:
+		li a0, FIN_P_X
+		li a1, FIN_P_Y
+		lw a2, color_blanco
+		li a3, FIN_P_Y
+		addi a3, a3, FIN_P_H
+		jal dibujar_linea_v
+
+		li a0, FIN_P_X
+		addi a0, a0, 4
+		li a1, FIN_P_Y
+		addi a1, a1, 1
+		lw a2, color_blanco
+		addi a3, a1, 2
+		jal dibujar_linea_v
+
+		li a0, FIN_P_X
+		addi a0, a0, 1
+		li a1, FIN_P_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a0, 2
+		jal dibujar_linea_h
+
+		li a0, FIN_P_X
+		addi a0, a0, 1
+		li a1, FIN_P_Y
+		lw a2, color_blanco
+		addi a3, a0, 3
+		jal dibujar_linea_h
+
+	# ---- Palabra WINS ------------------------------------------------------
+	# W
+		li a0, FIN_WINS_X
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, 2
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 1
+		li a1, FIN_WINS_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 2
+		li a1, FIN_WINS_Y
+		addi a1, a1, FIN_WINS_H
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 3
+		li a1, FIN_WINS_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 4
+		li a1, FIN_WINS_Y
+		addi a1, a1, FIN_WINS_H
+		lw a2, color_blanco
+		jal dibujar_punto
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 5
+		li a1, FIN_WINS_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, 6
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, 2
+		jal dibujar_linea_v
+
+	# I
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_I_OFF
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a0, 4
+		jal dibujar_linea_h
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_I_OFF
+		addi a0, a0, 2
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, FIN_WINS_H
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_I_OFF
+		li a1, FIN_WINS_Y
+		addi a1, a1, FIN_WINS_H
+		lw a2, color_blanco
+		addi a3, a0, 4
+		jal dibujar_linea_h
+
+	# N
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_N_OFF
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, FIN_WINS_H
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_N_OFF
+		addi a0, a0, 1
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_N_OFF
+		addi a0, a0, 2
+		li a1, FIN_WINS_Y
+		addi a1, a1, 2
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_N_OFF
+		addi a0, a0, 3
+		li a1, FIN_WINS_Y
+		addi a1, a1, 4
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_N_OFF
+		addi a0, a0, 4
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, FIN_WINS_H
+		jal dibujar_linea_v
+
+	# S
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a0, 4
+		jal dibujar_linea_h
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		li a1, FIN_WINS_Y
+		lw a2, color_blanco
+		addi a3, a1, 1
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		li a1, FIN_WINS_Y
+		addi a1, a1, 2
+		lw a2, color_blanco
+		addi a3, a0, 2
+		jal dibujar_linea_h
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		addi a0, a0, 2
+		li a1, FIN_WINS_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a0, 1
+		jal dibujar_linea_h
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		addi a0, a0, 4
+		li a1, FIN_WINS_Y
+		addi a1, a1, 3
+		lw a2, color_blanco
+		addi a3, a1, 2
+		jal dibujar_linea_v
+
+		li a0, FIN_WINS_X
+		addi a0, a0, FIN_S_OFF
+		li a1, FIN_WINS_Y
+		addi a1, a1, FIN_WINS_H
+		lw a2, color_blanco
+		addi a3, a0, 4
+		jal dibujar_linea_h
+
+	lw ra, 0(sp)
+	lw s0, 4(sp)
+	addi sp, sp, 8
 	jr ra

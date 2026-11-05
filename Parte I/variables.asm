@@ -1,5 +1,5 @@
 
-.include "constantes.s"    # solo para BOLA_DERECHA
+.include "constantes.asm"    # solo para BOLA_DERECHA
 
 .data
 
