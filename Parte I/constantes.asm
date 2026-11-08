@@ -165,7 +165,7 @@
 .eqv SYS_MIDI, 31          # ecall 31: reproduce una nota (a0..a3, ver abajo)
 .eqv SYS_SLEEP, 32         # ecall 32: pausa de a0 milisegundos
 .eqv MS_TICK, 10           # ms de cada espera corta        (referencia)
-.eqv TICKS_ESPERA, 2       # esperas cortas por cuadro      (referencia)
+.eqv TICKS_ESPERA, 4       # esperas cortas por cuadro      (referencia)
 .eqv PAUSA_INICIO_MS, 1000 # tras presionar espacio en el titulo (codigo original)
 .eqv PAUSA_RONDA_MS, 1000  # al empezar cada ronda          (referencia)
 .eqv PAUSA_FIN_MS, 3000    # en la pantalla del ganador     (referencia)
@@ -182,3 +182,12 @@
 .eqv SND_PUNTO_DUR, 300
 .eqv SND_PUNTO_INSTR, 121
 .eqv SND_VOLUMEN, 127
+
+
+# --------------------------------------------------------------------------
+# 12. CONTROL DE LAS PALETAS POR TECLA, controla cuantos pixeles se mueve 
+# una paleta por tecla 
+# --------------------------------------------------------------------------
+.eqv PASOS_POR_TECLA, 3
+
+

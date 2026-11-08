@@ -96,15 +96,23 @@ leer_teclas:
 
 	.leer_j1_arriba:
 		li s0, ARRIBA
+		li t2, PASOS_POR_TECLA
+		sw t2, pasos_p1, t0
 		j .leer_teclas_limpiar
 	.leer_j1_abajo:
 		li s0, ABAJO
+		li t2, PASOS_POR_TECLA
+		sw t2, pasos_p1, t0
 		j .leer_teclas_limpiar
 	.leer_j2_arriba:
 		li s1, ARRIBA
+		li t2, PASOS_POR_TECLA
+		sw t2, pasos_p2, t0
 		j .leer_teclas_limpiar
 	.leer_j2_abajo:
 		li s1, ABAJO
+		li t2, PASOS_POR_TECLA
+		sw t2, pasos_p2, t0
 
 	.leer_teclas_limpiar:
 		sw zero, STATUS_TECLA, t1   # tecla ya atendida

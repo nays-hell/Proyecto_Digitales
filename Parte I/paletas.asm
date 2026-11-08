@@ -99,14 +99,24 @@ mover_paleta:
 actualizar_paleta_j1:
 	addi sp, sp, -4
 	sw ra, 0(sp)
-
-	li a0, JUG_1_PX
-	mv a1, s4
-	lw a2, color_rojo
-	mv a3, s0
-	jal mover_paleta
-	mv s4, a0
-	mv s0, a1
+	
+	lw t0, pasos_p1
+	beqz t0, .j1_quieta
+	addi t0,t0,-1
+	sw t0, pasos_p1, t1
+	j .j1_mover
+	
+	.j1_quieta:
+		li s0, QUIETO
+	
+	.j1_mover:
+		li a0, JUG_1_PX
+		mv a1, s4
+		lw a2, color_rojo
+		mv a3, s0
+		jal mover_paleta
+		mv s4, a0
+		mv s0, a1
 
 	lw ra, 0(sp)
 	addi sp, sp, 4
@@ -123,14 +133,24 @@ actualizar_paleta_j1:
 actualizar_paleta_j2:
 	addi sp, sp, -4
 	sw ra, 0(sp)
-
-	li a0, JUG_2_PX
-	mv a1, s5
-	lw a2, color_naranja
-	mv a3, s1
-	jal mover_paleta
-	mv s5, a0
-	mv s1, a1
+	
+	lw t0, pasos_p2
+	beqz t0, .j2_quieta
+	addi t0,t0,-1
+	sw t0, pasos_p2, t1
+	j .j2_mover
+	
+	.j2_quieta:
+		li s1, QUIETO
+	
+	.j2_mover:
+		li a0, JUG_2_PX
+		mv a1, s5
+		lw a2, color_naranja
+		mv a3, s1
+		jal mover_paleta
+		mv s5, a0
+		mv s1, a1
 
 	lw ra, 0(sp)
 	addi sp, sp, 4

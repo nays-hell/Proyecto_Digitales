@@ -28,3 +28,19 @@ p2_score: .word 0
 contador:        .word 0
 velocidad_compu: .word 0   # se usa despues del primer choque
 nivel:           .word 6
+
+
+# --- Control de palteas -----------------------------------------------------
+.globl pasos_p1, pasos_p2
+pasos_p1: .word 0
+pasos_p2: .word 0
+
+
+
+
+
+
+
+
+
+

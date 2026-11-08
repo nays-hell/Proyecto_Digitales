@@ -53,16 +53,24 @@ revisar_colisiones:
 	# ---- 2. Columna donde puede golpear una paleta ----------------------
 	li t0, CHOQUE_IZQUIERDA
 	beq s6, t0, .colision_paleta_izq
+	addi t0,t0,-1
+	beq s6, t0, .colision_paleta_izq
 	li t0, CHOQUE_DERECHA
+	beq s6, t0, .colision_paleta_der
+	addi t0,t0,1
 	beq s6, t0, .colision_paleta_der
 	j .colision_pared
 
 	.colision_paleta_izq:
+		li t1, BOLA_IZQ
+		bne s2, t1, .colision_pared
 		mv t2, s4               # y superior de la paleta que se golpearia
 		li t1, BOLA_DERECHA     # direccion X despues del golpe
 		j .colision_paleta_probar
 
 	.colision_paleta_der:
+		li t1, BOLA_DERECHA
+		bne s2, t1, .colision_pared
 		mv t2, s5
 		li t1, BOLA_IZQ
 

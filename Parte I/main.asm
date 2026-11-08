@@ -46,6 +46,8 @@ nueva_ronda:
 	sw t0, direccion_bola_y, t1
 	sw zero, velocidad_compu, t1
 	sw zero, contador, t1
+	sw zero, pasos_p1, t1
+	sw zero, pasos_p2, t1
 
 	li s0, QUIETO
 	li s1, QUIETO
