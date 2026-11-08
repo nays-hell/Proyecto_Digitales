@@ -91,7 +91,7 @@ mover_paleta:
 
 # --------------------------------------------------------------------------
 # actualizar_paleta_j1
-#   Mueve y pinta la paleta del jugador 1 (izquierda, color_rojo).
+#   Mueve y pinta la paleta del jugador 1 (izquierda, color_morado).
 #   Lee    : s0 (direccion), s4 (y superior)
 #   Modifica: s0 y s4 con los nuevos valores; a0-a3, t0, t1
 # --------------------------------------------------------------------------
@@ -112,7 +112,7 @@ actualizar_paleta_j1:
 	.j1_mover:
 		li a0, JUG_1_PX
 		mv a1, s4
-		lw a2, color_rojo
+		lw a2, color_morado
 		mv a3, s0
 		jal mover_paleta
 		mv s4, a0

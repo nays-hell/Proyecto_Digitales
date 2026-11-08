@@ -280,7 +280,7 @@ dibujar_pantalla_inicio:
 	# Lineas superiores
 	li a0, TITULO_X_INI
 	li a1, TITULO_SUP_1
-	lw a2, color_rojo
+	lw a2, color_morado
 	li a3, TITULO_X_FIN
 	jal dibujar_linea_h
 
@@ -311,7 +311,7 @@ dibujar_pantalla_inicio:
 
 	li a0, TITULO_X_INI
 	li a1, TITULO_INF_3
-	lw a2, color_rojo
+	lw a2, color_morado
 	li a3, TITULO_X_FIN
 	jal dibujar_linea_h
 
@@ -472,7 +472,7 @@ dibujar_pantalla_inicio:
 #             a2 = x de la pelota              a3 = y de la pelota
 #   Salida  : ninguna
 #   Modifica: a0-a3, t0, t1    (s0-s3 se guardan y restauran)
-#   Lee de variables.s: p1_score, p2_score, color_rojo (paleta 1),
+#   Lee de variables.s: p1_score, p2_score, color_morado (paleta 1),
 #   color_naranja (paleta 2) y color_celeste (pelota), como en el codigo
 #   original.
 # --------------------------------------------------------------------------
@@ -494,7 +494,7 @@ dibujar_escena_inicial:
 
 	li a0, JUG_1_PX
 	mv a1, s0
-	lw a2, color_rojo
+	lw a2, color_morado
 	jal pintar_paleta
 
 	li a0, JUG_2_PX
@@ -540,13 +540,13 @@ dibujar_pantalla_fin:
 		li a0, FIN_NUM_X
 		li a1, FIN_NUM_Y
 		addi a1, a1, 1
-		lw a2, color_blanco
+		lw a2, color_morado
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		addi a0, a0, 1
 		li a1, FIN_NUM_Y
-		lw a2, color_blanco
+		lw a2, color_morado
 		li a3, FIN_NUM_Y
 		addi a3, a3, FIN_NUM_H
 		jal dibujar_linea_v
@@ -554,7 +554,7 @@ dibujar_pantalla_fin:
 		li a0, FIN_NUM_X
 		li a1, FIN_NUM_Y
 		addi a1, a1, FIN_NUM_H
-		lw a2, color_blanco
+		lw a2, color_morado
 		addi a3, a0, 2
 		jal dibujar_linea_h
 		j .fin_letra_p
@@ -563,13 +563,13 @@ dibujar_pantalla_fin:
 		li a0, FIN_NUM_X
 		li a1, FIN_NUM_Y
 		addi a1, a1, 1
-		lw a2, color_blanco
+		lw a2, color_naranja
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		addi a0, a0, 1
 		li a1, FIN_NUM_Y
-		lw a2, color_blanco
+		lw a2, color_naranja
 		addi a3, a0, 2
 		jal dibujar_linea_h
 
@@ -577,34 +577,34 @@ dibujar_pantalla_fin:
 		addi a0, a0, 4
 		li a1, FIN_NUM_Y
 		addi a1, a1, 1
-		lw a2, color_blanco
+		lw a2, color_naranja
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		addi a0, a0, 3
 		li a1, FIN_NUM_Y
 		addi a1, a1, 2
-		lw a2, color_blanco
+		lw a2, color_naranja
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		addi a0, a0, 2
 		li a1, FIN_NUM_Y
 		addi a1, a1, 3
-		lw a2, color_blanco
+		lw a2, color_naranja
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		addi a0, a0, 1
 		li a1, FIN_NUM_Y
 		addi a1, a1, 4
-		lw a2, color_blanco
+		lw a2, color_naranja
 		jal dibujar_punto
 
 		li a0, FIN_NUM_X
 		li a1, FIN_NUM_Y
 		addi a1, a1, FIN_NUM_H
-		lw a2, color_blanco
+		lw a2, color_naranja
 		addi a3, a0, 4
 		jal dibujar_linea_h
 

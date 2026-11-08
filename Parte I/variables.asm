@@ -4,12 +4,15 @@
 .data
 
 # --- Colores (formato 0x00RRGGBB), nombres originales -------------------
-.globl color_blanco, color_negro, color_rojo, color_celeste, color_naranja
+.globl color_blanco, color_negro, color_rojo, color_celeste, color_naranja, color_morado, color_verde
 color_blanco:  .word 0x00ffffff
 color_negro:   .word 0x00000000
 color_rojo:    .word 0x00ff0000
 color_celeste: .word 0x0000ffff
 color_naranja: .word 0x00ffa500
+color_morado:  .word 0x007200d6
+color_verde:   .word 0x0000d64e
+
 
 # --- Estado del juego ------------------------------------------------------
 .globl modo_jugador, direccion_bola_x, velocidad_bola_y, direccion_bola_y
