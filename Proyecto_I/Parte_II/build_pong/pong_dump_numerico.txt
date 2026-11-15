@@ -1,0 +1,1037 @@
+
+build/pong.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00400000 <main>:
+  400000:	41c000ef          	jal	x1,40041c <limpiar_tablero>
+  400004:	5a4000ef          	jal	x1,4005a8 <dibujar_pantalla_inicio>
+  400008:	1e0000ef          	jal	x1,4001e8 <esperar_tecla>
+  40000c:	3e800513          	addi	x10,x0,1000
+  400010:	02000893          	addi	x17,x0,32
+  400014:	00000073          	ecall
+  400018:	00200293          	addi	x5,x0,2
+  40001c:	8051ae23          	sw	x5,-2020(x3) # 1001001c <modo_jugador>
+  400020:	1bc000ef          	jal	x1,4001dc <eliminar_status_tecla>
+
+00400024 <nueva_ronda>:
+  400024:	3f8000ef          	jal	x1,40041c <limpiar_tablero>
+  400028:	00100293          	addi	x5,x0,1
+  40002c:	8251a223          	sw	x5,-2012(x3) # 10010024 <velocidad_bola_y>
+  400030:	fff00293          	addi	x5,x0,-1
+  400034:	8251a423          	sw	x5,-2008(x3) # 10010028 <direccion_bola_y>
+  400038:	8201ac23          	sw	x0,-1992(x3) # 10010038 <velocidad_compu>
+  40003c:	8201aa23          	sw	x0,-1996(x3) # 10010034 <contador>
+  400040:	8401a023          	sw	x0,-1984(x3) # 10010040 <pasos_p1>
+  400044:	8401a223          	sw	x0,-1980(x3) # 10010044 <pasos_p2>
+  400048:	00000413          	addi	x8,x0,0
+  40004c:	00000493          	addi	x9,x0,0
+  400050:	8201a903          	lw	x18,-2016(x3) # 10010020 <direccion_bola_x>
+  400054:	8241a983          	lw	x19,-2012(x3) # 10010024 <velocidad_bola_y>
+  400058:	00d00a13          	addi	x20,x0,13
+  40005c:	00d00a93          	addi	x21,x0,13
+  400060:	02000b13          	addi	x22,x0,32
+  400064:	01000b93          	addi	x23,x0,16
+  400068:	000a0513          	addi	x10,x20,0
+  40006c:	000a8593          	addi	x11,x21,0
+  400070:	000b0613          	addi	x12,x22,0
+  400074:	000b8693          	addi	x13,x23,0
+  400078:	7e4000ef          	jal	x1,40085c <dibujar_escena_inicial>
+  40007c:	3e800513          	addi	x10,x0,1000
+  400080:	02000893          	addi	x17,x0,32
+  400084:	00000073          	ecall
+
+00400088 <bucle_juego>:
+  400088:	4f4000ef          	jal	x1,40057c <dibujar_marcadores>
+  40008c:	060000ef          	jal	x1,4000ec <revisar_colisiones>
+  400090:	00051c63          	bne	x10,x0,4000a8 <punto_anotado>
+  400094:	45d000ef          	jal	x1,400cf0 <mover_pelota>
+  400098:	2f4000ef          	jal	x1,40038c <actualizar_paleta_j1>
+  40009c:	338000ef          	jal	x1,4003d4 <actualizar_paleta_j2>
+  4000a0:	210000ef          	jal	x1,4002b0 <esperar_y_leer>
+  4000a4:	fe5ff06f          	jal	x0,400088 <bucle_juego>
+
+004000a8 <punto_anotado>:
+  4000a8:	495000ef          	jal	x1,400d3c <anotar_punto>
+  4000ac:	120000ef          	jal	x1,4001cc <eliminar_tecla_press>
+  4000b0:	00051663          	bne	x10,x0,4000bc <fin_juego>
+  4000b4:	4f9000ef          	jal	x1,400dac <reproducir_sonido_punto>
+  4000b8:	f6dff06f          	jal	x0,400024 <nueva_ronda>
+
+004000bc <fin_juego>:
+  4000bc:	00050c13          	addi	x24,x10,0
+  4000c0:	35c000ef          	jal	x1,40041c <limpiar_tablero>
+  4000c4:	000c0513          	addi	x10,x24,0
+  4000c8:	00d000ef          	jal	x1,4008d4 <dibujar_pantalla_fin>
+  4000cc:	00001537          	lui	x10,0x1
+  4000d0:	bb850513          	addi	x10,x10,-1096 # bb8 <PAUSA_FIN_MS>
+  4000d4:	02000893          	addi	x17,x0,32
+  4000d8:	00000073          	ecall
+  4000dc:	100000ef          	jal	x1,4001dc <eliminar_status_tecla>
+  4000e0:	108000ef          	jal	x1,4001e8 <esperar_tecla>
+  4000e4:	4bd000ef          	jal	x1,400da0 <reiniciar_marcador>
+  4000e8:	f19ff06f          	jal	x0,400000 <main>
+
+004000ec <revisar_colisiones>:
+  4000ec:	00000293          	addi	x5,x0,0
+  4000f0:	0c5b0a63          	beq	x22,x5,4001c4 <.colision_anota_j2>
+  4000f4:	03f00293          	addi	x5,x0,63
+  4000f8:	0c5b0263          	beq	x22,x5,4001bc <.colision_anota_j1>
+  4000fc:	00b00293          	addi	x5,x0,11
+  400100:	025b0063          	beq	x22,x5,400120 <.colision_paleta_izq>
+  400104:	fff28293          	addi	x5,x5,-1
+  400108:	005b0c63          	beq	x22,x5,400120 <.colision_paleta_izq>
+  40010c:	03400293          	addi	x5,x0,52
+  400110:	025b0263          	beq	x22,x5,400134 <.colision_paleta_der>
+  400114:	00128293          	addi	x5,x5,1
+  400118:	005b0e63          	beq	x22,x5,400134 <.colision_paleta_der>
+  40011c:	0740006f          	jal	x0,400190 <.colision_pared>
+
+00400120 <.colision_paleta_izq>:
+  400120:	fff00313          	addi	x6,x0,-1
+  400124:	06691663          	bne	x18,x6,400190 <.colision_pared>
+  400128:	000a0393          	addi	x7,x20,0
+  40012c:	00100313          	addi	x6,x0,1
+  400130:	0140006f          	jal	x0,400144 <.colision_paleta_probar>
+
+00400134 <.colision_paleta_der>:
+  400134:	00100313          	addi	x6,x0,1
+  400138:	04691c63          	bne	x18,x6,400190 <.colision_pared>
+  40013c:	000a8393          	addi	x7,x21,0
+  400140:	fff00313          	addi	x6,x0,-1
+
+00400144 <.colision_paleta_probar>:
+  400144:	047bc663          	blt	x23,x7,400190 <.colision_pared>
+  400148:	00538293          	addi	x5,x7,5
+  40014c:	0572c263          	blt	x5,x23,400190 <.colision_pared>
+  400150:	00030913          	addi	x18,x6,0
+  400154:	407b82b3          	sub	x5,x23,x7
+  400158:	05000513          	addi	x10,x0,80
+  40015c:	05000593          	addi	x11,x0,80
+  400160:	02000613          	addi	x12,x0,32
+  400164:	07f00693          	addi	x13,x0,127
+  400168:	01f00893          	addi	x17,x0,31
+  40016c:	00000073          	ecall
+  400170:	00028993          	addi	x19,x5,0
+  400174:	8251a223          	sw	x5,-2012(x3) # 10010024 <velocidad_bola_y>
+  400178:	00200313          	addi	x6,x0,2
+  40017c:	00535663          	bge	x6,x5,400188 <.colision_sale_arriba>
+  400180:	00100293          	addi	x5,x0,1
+  400184:	0080006f          	jal	x0,40018c <.colision_guardar_dir_y>
+
+00400188 <.colision_sale_arriba>:
+  400188:	fff00293          	addi	x5,x0,-1
+
+0040018c <.colision_guardar_dir_y>:
+  40018c:	8251a423          	sw	x5,-2008(x3) # 10010028 <direccion_bola_y>
+
+00400190 <.colision_pared>:
+  400190:	01f00293          	addi	x5,x0,31
+  400194:	005b8663          	beq	x23,x5,4001a0 <.colision_pared_toca>
+  400198:	00000293          	addi	x5,x0,0
+  40019c:	005b9c63          	bne	x23,x5,4001b4 <.colision_ninguna>
+
+004001a0 <.colision_pared_toca>:
+  4001a0:	00100293          	addi	x5,x0,1
+  4001a4:	0132c863          	blt	x5,x19,4001b4 <.colision_ninguna>
+  4001a8:	8281a283          	lw	x5,-2008(x3) # 10010028 <direccion_bola_y>
+  4001ac:	405002b3          	sub	x5,x0,x5
+  4001b0:	8251a423          	sw	x5,-2008(x3) # 10010028 <direccion_bola_y>
+
+004001b4 <.colision_ninguna>:
+  4001b4:	00000513          	addi	x10,x0,0
+  4001b8:	00008067          	jalr	x0,0(x1)
+
+004001bc <.colision_anota_j1>:
+  4001bc:	00100513          	addi	x10,x0,1
+  4001c0:	00008067          	jalr	x0,0(x1)
+
+004001c4 <.colision_anota_j2>:
+  4001c4:	00200513          	addi	x10,x0,2
+  4001c8:	00008067          	jalr	x0,0(x1)
+
+004001cc <eliminar_tecla_press>:
+  4001cc:	ffff02b7          	lui	x5,0xffff0
+  4001d0:	00428293          	addi	x5,x5,4 # ffff0004 <INPUT_TECLA>
+  4001d4:	0002a023          	sw	x0,0(x5)
+  4001d8:	00008067          	jalr	x0,0(x1)
+
+004001dc <eliminar_status_tecla>:
+  4001dc:	ffff02b7          	lui	x5,0xffff0
+  4001e0:	0002a023          	sw	x0,0(x5) # ffff0000 <STATUS_TECLA>
+  4001e4:	00008067          	jalr	x0,0(x1)
+
+004001e8 <esperar_tecla>:
+  4001e8:	ffff02b7          	lui	x5,0xffff0
+  4001ec:	0002a283          	lw	x5,0(x5) # ffff0000 <STATUS_TECLA>
+  4001f0:	fe505ce3          	bge	x0,x5,4001e8 <esperar_tecla>
+  4001f4:	ffff0337          	lui	x6,0xffff0
+  4001f8:	00430313          	addi	x6,x6,4 # ffff0004 <INPUT_TECLA>
+  4001fc:	00032303          	lw	x6,0(x6)
+  400200:	02000393          	addi	x7,x0,32
+  400204:	00731e63          	bne	x6,x7,400220 <.esperar_tecla_otra>
+  400208:	ffff02b7          	lui	x5,0xffff0
+  40020c:	0002a023          	sw	x0,0(x5) # ffff0000 <STATUS_TECLA>
+  400210:	ffff02b7          	lui	x5,0xffff0
+  400214:	00428293          	addi	x5,x5,4 # ffff0004 <INPUT_TECLA>
+  400218:	0002a023          	sw	x0,0(x5)
+  40021c:	00008067          	jalr	x0,0(x1)
+
+00400220 <.esperar_tecla_otra>:
+  400220:	ffff02b7          	lui	x5,0xffff0
+  400224:	0002a023          	sw	x0,0(x5) # ffff0000 <STATUS_TECLA>
+  400228:	fc1ff06f          	jal	x0,4001e8 <esperar_tecla>
+
+0040022c <leer_teclas>:
+  40022c:	ffff02b7          	lui	x5,0xffff0
+  400230:	0002a283          	lw	x5,0(x5) # ffff0000 <STATUS_TECLA>
+  400234:	06505c63          	bge	x0,x5,4002ac <.leer_teclas_fin>
+  400238:	ffff02b7          	lui	x5,0xffff0
+  40023c:	00428293          	addi	x5,x5,4 # ffff0004 <INPUT_TECLA>
+  400240:	0002a283          	lw	x5,0(x5)
+  400244:	07700313          	addi	x6,x0,119
+  400248:	02628063          	beq	x5,x6,400268 <.leer_j1_arriba>
+  40024c:	07300313          	addi	x6,x0,115
+  400250:	02628463          	beq	x5,x6,400278 <.leer_j1_abajo>
+  400254:	06f00313          	addi	x6,x0,111
+  400258:	02628863          	beq	x5,x6,400288 <.leer_j2_arriba>
+  40025c:	06c00313          	addi	x6,x0,108
+  400260:	02628c63          	beq	x5,x6,400298 <.leer_j2_abajo>
+  400264:	0400006f          	jal	x0,4002a4 <.leer_teclas_limpiar>
+
+00400268 <.leer_j1_arriba>:
+  400268:	00100413          	addi	x8,x0,1
+  40026c:	00300393          	addi	x7,x0,3
+  400270:	8471a023          	sw	x7,-1984(x3) # 10010040 <pasos_p1>
+  400274:	0300006f          	jal	x0,4002a4 <.leer_teclas_limpiar>
+
+00400278 <.leer_j1_abajo>:
+  400278:	00200413          	addi	x8,x0,2
+  40027c:	00300393          	addi	x7,x0,3
+  400280:	8471a023          	sw	x7,-1984(x3) # 10010040 <pasos_p1>
+  400284:	0200006f          	jal	x0,4002a4 <.leer_teclas_limpiar>
+
+00400288 <.leer_j2_arriba>:
+  400288:	00100493          	addi	x9,x0,1
+  40028c:	00300393          	addi	x7,x0,3
+  400290:	8471a223          	sw	x7,-1980(x3) # 10010044 <pasos_p2>
+  400294:	0100006f          	jal	x0,4002a4 <.leer_teclas_limpiar>
+
+00400298 <.leer_j2_abajo>:
+  400298:	00200493          	addi	x9,x0,2
+  40029c:	00300393          	addi	x7,x0,3
+  4002a0:	8471a223          	sw	x7,-1980(x3) # 10010044 <pasos_p2>
+
+004002a4 <.leer_teclas_limpiar>:
+  4002a4:	ffff0337          	lui	x6,0xffff0
+  4002a8:	00032023          	sw	x0,0(x6) # ffff0000 <STATUS_TECLA>
+
+004002ac <.leer_teclas_fin>:
+  4002ac:	00008067          	jalr	x0,0(x1)
+
+004002b0 <esperar_y_leer>:
+  4002b0:	ffc10113          	addi	x2,x2,-4
+  4002b4:	00112023          	sw	x1,0(x2)
+  4002b8:	00400393          	addi	x7,x0,4
+
+004002bc <.esperar_y_leer_loop>:
+  4002bc:	00705e63          	bge	x0,x7,4002d8 <.esperar_y_leer_fin>
+  4002c0:	00a00513          	addi	x10,x0,10
+  4002c4:	02000893          	addi	x17,x0,32
+  4002c8:	00000073          	ecall
+  4002cc:	fff38393          	addi	x7,x7,-1
+  4002d0:	f5dff0ef          	jal	x1,40022c <leer_teclas>
+  4002d4:	fe9ff06f          	jal	x0,4002bc <.esperar_y_leer_loop>
+
+004002d8 <.esperar_y_leer_fin>:
+  4002d8:	00012083          	lw	x1,0(x2)
+  4002dc:	00410113          	addi	x2,x2,4
+  4002e0:	00008067          	jalr	x0,0(x1)
+
+004002e4 <mover_paleta>:
+  4002e4:	fec10113          	addi	x2,x2,-20
+  4002e8:	00112023          	sw	x1,0(x2)
+  4002ec:	00812223          	sw	x8,4(x2)
+  4002f0:	00912423          	sw	x9,8(x2)
+  4002f4:	01212623          	sw	x18,12(x2)
+  4002f8:	01312823          	sw	x19,16(x2)
+  4002fc:	00050413          	addi	x8,x10,0
+  400300:	00058493          	addi	x9,x11,0
+  400304:	00060913          	addi	x18,x12,0
+  400308:	00068993          	addi	x19,x13,0
+  40030c:	00000293          	addi	x5,x0,0
+  400310:	04598263          	beq	x19,x5,400354 <.mover_paleta_quieta>
+  400314:	00200293          	addi	x5,x0,2
+  400318:	02598063          	beq	x19,x5,400338 <.mover_paleta_abajo>
+
+0040031c <.mover_paleta_arriba>:
+  40031c:	00040513          	addi	x10,x8,0
+  400320:	00548593          	addi	x11,x9,5
+  400324:	13c000ef          	jal	x1,400460 <borrar_punto>
+  400328:	00000293          	addi	x5,x0,0
+  40032c:	02548463          	beq	x9,x5,400354 <.mover_paleta_quieta>
+  400330:	fff48493          	addi	x9,x9,-1
+  400334:	0240006f          	jal	x0,400358 <.mover_paleta_pintar>
+
+00400338 <.mover_paleta_abajo>:
+  400338:	00040513          	addi	x10,x8,0
+  40033c:	00048593          	addi	x11,x9,0
+  400340:	120000ef          	jal	x1,400460 <borrar_punto>
+  400344:	01a00293          	addi	x5,x0,26
+  400348:	00548663          	beq	x9,x5,400354 <.mover_paleta_quieta>
+  40034c:	00148493          	addi	x9,x9,1
+  400350:	0080006f          	jal	x0,400358 <.mover_paleta_pintar>
+
+00400354 <.mover_paleta_quieta>:
+  400354:	00000993          	addi	x19,x0,0
+
+00400358 <.mover_paleta_pintar>:
+  400358:	00040513          	addi	x10,x8,0
+  40035c:	00048593          	addi	x11,x9,0
+  400360:	00090613          	addi	x12,x18,0
+  400364:	194000ef          	jal	x1,4004f8 <pintar_paleta>
+  400368:	00048513          	addi	x10,x9,0
+  40036c:	00098593          	addi	x11,x19,0
+  400370:	00012083          	lw	x1,0(x2)
+  400374:	00412403          	lw	x8,4(x2)
+  400378:	00812483          	lw	x9,8(x2)
+  40037c:	00c12903          	lw	x18,12(x2)
+  400380:	01012983          	lw	x19,16(x2)
+  400384:	01410113          	addi	x2,x2,20
+  400388:	00008067          	jalr	x0,0(x1)
+
+0040038c <actualizar_paleta_j1>:
+  40038c:	ffc10113          	addi	x2,x2,-4
+  400390:	00112023          	sw	x1,0(x2)
+  400394:	8401a283          	lw	x5,-1984(x3) # 10010040 <pasos_p1>
+  400398:	00028863          	beq	x5,x0,4003a8 <.j1_quieta>
+  40039c:	fff28293          	addi	x5,x5,-1
+  4003a0:	8451a023          	sw	x5,-1984(x3) # 10010040 <pasos_p1>
+  4003a4:	0080006f          	jal	x0,4003ac <.j1_mover>
+
+004003a8 <.j1_quieta>:
+  4003a8:	00000413          	addi	x8,x0,0
+
+004003ac <.j1_mover>:
+  4003ac:	00a00513          	addi	x10,x0,10
+  4003b0:	000a0593          	addi	x11,x20,0
+  4003b4:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  4003b8:	00040693          	addi	x13,x8,0
+  4003bc:	f29ff0ef          	jal	x1,4002e4 <mover_paleta>
+  4003c0:	00050a13          	addi	x20,x10,0
+  4003c4:	00058413          	addi	x8,x11,0
+  4003c8:	00012083          	lw	x1,0(x2)
+  4003cc:	00410113          	addi	x2,x2,4
+  4003d0:	00008067          	jalr	x0,0(x1)
+
+004003d4 <actualizar_paleta_j2>:
+  4003d4:	ffc10113          	addi	x2,x2,-4
+  4003d8:	00112023          	sw	x1,0(x2)
+  4003dc:	8441a283          	lw	x5,-1980(x3) # 10010044 <pasos_p2>
+  4003e0:	00028863          	beq	x5,x0,4003f0 <.j2_quieta>
+  4003e4:	fff28293          	addi	x5,x5,-1
+  4003e8:	8451a223          	sw	x5,-1980(x3) # 10010044 <pasos_p2>
+  4003ec:	0080006f          	jal	x0,4003f4 <.j2_mover>
+
+004003f0 <.j2_quieta>:
+  4003f0:	00000493          	addi	x9,x0,0
+
+004003f4 <.j2_mover>:
+  4003f4:	03500513          	addi	x10,x0,53
+  4003f8:	000a8593          	addi	x11,x21,0
+  4003fc:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  400400:	00048693          	addi	x13,x9,0
+  400404:	ee1ff0ef          	jal	x1,4002e4 <mover_paleta>
+  400408:	00050a93          	addi	x21,x10,0
+  40040c:	00058493          	addi	x9,x11,0
+  400410:	00012083          	lw	x1,0(x2)
+  400414:	00410113          	addi	x2,x2,4
+  400418:	00008067          	jalr	x0,0(x1)
+
+0040041c <limpiar_tablero>:
+  40041c:	8041a283          	lw	x5,-2044(x3) # 10010004 <color_negro>
+  400420:	00002337          	lui	x6,0x2
+  400424:	00400393          	addi	x7,x0,4
+
+00400428 <.limpiar_loop>:
+  400428:	40730333          	sub	x6,x6,x7
+  40042c:	00330e33          	add	x28,x6,x3
+  400430:	005e2023          	sw	x5,0(x28)
+  400434:	00030463          	beq	x6,x0,40043c <.limpiar_fin>
+  400438:	ff1ff06f          	jal	x0,400428 <.limpiar_loop>
+
+0040043c <.limpiar_fin>:
+  40043c:	00008067          	jalr	x0,0(x1)
+
+00400440 <dibujar_punto>:
+  400440:	00600293          	addi	x5,x0,6
+  400444:	005592b3          	sll	x5,x11,x5
+  400448:	00550333          	add	x6,x10,x5
+  40044c:	00200293          	addi	x5,x0,2
+  400450:	00531333          	sll	x6,x6,x5
+  400454:	00330333          	add	x6,x6,x3
+  400458:	00c32023          	sw	x12,0(x6) # 2000 <PIXELES_TOTALES>
+  40045c:	00008067          	jalr	x0,0(x1)
+
+00400460 <borrar_punto>:
+  400460:	8041a603          	lw	x12,-2044(x3) # 10010004 <color_negro>
+  400464:	fddff06f          	jal	x0,400440 <dibujar_punto>
+
+00400468 <dibujar_linea_h>:
+  400468:	ff010113          	addi	x2,x2,-16
+  40046c:	00112023          	sw	x1,0(x2)
+  400470:	00812223          	sw	x8,4(x2)
+  400474:	00912423          	sw	x9,8(x2)
+  400478:	01212623          	sw	x18,12(x2)
+  40047c:	40a68433          	sub	x8,x13,x10
+  400480:	00050493          	addi	x9,x10,0
+  400484:	00000913          	addi	x18,x0,0
+
+00400488 <.linea_h_loop>:
+  400488:	00848533          	add	x10,x9,x8
+  40048c:	fb5ff0ef          	jal	x1,400440 <dibujar_punto>
+  400490:	fff40413          	addi	x8,x8,-1
+  400494:	ff245ae3          	bge	x8,x18,400488 <.linea_h_loop>
+  400498:	00012083          	lw	x1,0(x2)
+  40049c:	00412403          	lw	x8,4(x2)
+  4004a0:	00812483          	lw	x9,8(x2)
+  4004a4:	00c12903          	lw	x18,12(x2)
+  4004a8:	01010113          	addi	x2,x2,16
+  4004ac:	00008067          	jalr	x0,0(x1)
+
+004004b0 <dibujar_linea_v>:
+  4004b0:	ff010113          	addi	x2,x2,-16
+  4004b4:	00112023          	sw	x1,0(x2)
+  4004b8:	00812223          	sw	x8,4(x2)
+  4004bc:	00912423          	sw	x9,8(x2)
+  4004c0:	01212623          	sw	x18,12(x2)
+  4004c4:	40b68433          	sub	x8,x13,x11
+  4004c8:	00058493          	addi	x9,x11,0
+  4004cc:	00000913          	addi	x18,x0,0
+
+004004d0 <.linea_v_loop>:
+  4004d0:	008485b3          	add	x11,x9,x8
+  4004d4:	f6dff0ef          	jal	x1,400440 <dibujar_punto>
+  4004d8:	fff40413          	addi	x8,x8,-1
+  4004dc:	ff245ae3          	bge	x8,x18,4004d0 <.linea_v_loop>
+  4004e0:	00012083          	lw	x1,0(x2)
+  4004e4:	00412403          	lw	x8,4(x2)
+  4004e8:	00812483          	lw	x9,8(x2)
+  4004ec:	00c12903          	lw	x18,12(x2)
+  4004f0:	01010113          	addi	x2,x2,16
+  4004f4:	00008067          	jalr	x0,0(x1)
+
+004004f8 <pintar_paleta>:
+  4004f8:	00558693          	addi	x13,x11,5
+  4004fc:	fb5ff06f          	jal	x0,4004b0 <dibujar_linea_v>
+
+00400500 <dibujar_marcador>:
+  400500:	ff010113          	addi	x2,x2,-16
+  400504:	00112023          	sw	x1,0(x2)
+  400508:	00812223          	sw	x8,4(x2)
+  40050c:	00912423          	sw	x9,8(x2)
+  400510:	01212623          	sw	x18,12(x2)
+  400514:	00050493          	addi	x9,x10,0
+  400518:	00058913          	addi	x18,x11,0
+  40051c:	00100413          	addi	x8,x0,1
+
+00400520 <.marcador_loop>:
+  400520:	0484c263          	blt	x9,x8,400564 <.marcador_fin>
+  400524:	00500293          	addi	x5,x0,5
+  400528:	0082da63          	bge	x5,x8,40053c <.marcador_fila1>
+
+0040052c <.marcador_fila2>:
+  40052c:	00600313          	addi	x6,x0,6
+  400530:	406402b3          	sub	x5,x8,x6
+  400534:	00300593          	addi	x11,x0,3
+  400538:	00c0006f          	jal	x0,400544 <.marcador_pintar>
+
+0040053c <.marcador_fila1>:
+  40053c:	fff40293          	addi	x5,x8,-1
+  400540:	00100593          	addi	x11,x0,1
+
+00400544 <.marcador_pintar>:
+  400544:	00100313          	addi	x6,x0,1
+  400548:	006292b3          	sll	x5,x5,x6
+  40054c:	01228533          	add	x10,x5,x18
+  400550:	0fc10617          	auipc	x12,0xfc10
+  400554:	ab062603          	lw	x12,-1360(x12) # 10010000 <__DATA_BEGIN__>
+  400558:	ee9ff0ef          	jal	x1,400440 <dibujar_punto>
+  40055c:	00140413          	addi	x8,x8,1
+  400560:	fc1ff06f          	jal	x0,400520 <.marcador_loop>
+
+00400564 <.marcador_fin>:
+  400564:	00012083          	lw	x1,0(x2)
+  400568:	00412403          	lw	x8,4(x2)
+  40056c:	00812483          	lw	x9,8(x2)
+  400570:	00c12903          	lw	x18,12(x2)
+  400574:	01010113          	addi	x2,x2,16
+  400578:	00008067          	jalr	x0,0(x1)
+
+0040057c <dibujar_marcadores>:
+  40057c:	ffc10113          	addi	x2,x2,-4
+  400580:	00112023          	sw	x1,0(x2)
+  400584:	82c1a503          	lw	x10,-2004(x3) # 1001002c <p1_score>
+  400588:	00100593          	addi	x11,x0,1
+  40058c:	f75ff0ef          	jal	x1,400500 <dibujar_marcador>
+  400590:	8301a503          	lw	x10,-2000(x3) # 10010030 <p2_score>
+  400594:	03600593          	addi	x11,x0,54
+  400598:	f69ff0ef          	jal	x1,400500 <dibujar_marcador>
+  40059c:	00012083          	lw	x1,0(x2)
+  4005a0:	00410113          	addi	x2,x2,4
+  4005a4:	00008067          	jalr	x0,0(x1)
+
+004005a8 <dibujar_pantalla_inicio>:
+  4005a8:	ffc10113          	addi	x2,x2,-4
+  4005ac:	00112023          	sw	x1,0(x2)
+  4005b0:	00a00513          	addi	x10,x0,10
+  4005b4:	00600593          	addi	x11,x0,6
+  4005b8:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  4005bc:	03500693          	addi	x13,x0,53
+  4005c0:	ea9ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4005c4:	00a00513          	addi	x10,x0,10
+  4005c8:	00800593          	addi	x11,x0,8
+  4005cc:	80c1a603          	lw	x12,-2036(x3) # 1001000c <color_celeste>
+  4005d0:	03500693          	addi	x13,x0,53
+  4005d4:	e95ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4005d8:	00a00513          	addi	x10,x0,10
+  4005dc:	00a00593          	addi	x11,x0,10
+  4005e0:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4005e4:	03500693          	addi	x13,x0,53
+  4005e8:	e81ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4005ec:	00a00513          	addi	x10,x0,10
+  4005f0:	01300593          	addi	x11,x0,19
+  4005f4:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4005f8:	03500693          	addi	x13,x0,53
+  4005fc:	e6dff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400600:	00a00513          	addi	x10,x0,10
+  400604:	01500593          	addi	x11,x0,21
+  400608:	80c1a603          	lw	x12,-2036(x3) # 1001000c <color_celeste>
+  40060c:	03500693          	addi	x13,x0,53
+  400610:	e59ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400614:	00a00513          	addi	x10,x0,10
+  400618:	01700593          	addi	x11,x0,23
+  40061c:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  400620:	03500693          	addi	x13,x0,53
+  400624:	e45ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400628:	01400513          	addi	x10,x0,20
+  40062c:	00c00593          	addi	x11,x0,12
+  400630:	0fc10617          	auipc	x12,0xfc10
+  400634:	9d062603          	lw	x12,-1584(x12) # 10010000 <__DATA_BEGIN__>
+  400638:	00c00693          	addi	x13,x0,12
+  40063c:	00568693          	addi	x13,x13,5
+  400640:	e71ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400644:	01400513          	addi	x10,x0,20
+  400648:	00450513          	addi	x10,x10,4
+  40064c:	00c00593          	addi	x11,x0,12
+  400650:	00158593          	addi	x11,x11,1
+  400654:	0fc10617          	auipc	x12,0xfc10
+  400658:	9ac62603          	lw	x12,-1620(x12) # 10010000 <__DATA_BEGIN__>
+  40065c:	00258693          	addi	x13,x11,2
+  400660:	e51ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400664:	01400513          	addi	x10,x0,20
+  400668:	00150513          	addi	x10,x10,1
+  40066c:	00c00593          	addi	x11,x0,12
+  400670:	00358593          	addi	x11,x11,3
+  400674:	0fc10617          	auipc	x12,0xfc10
+  400678:	98c62603          	lw	x12,-1652(x12) # 10010000 <__DATA_BEGIN__>
+  40067c:	00250693          	addi	x13,x10,2
+  400680:	de9ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400684:	01400513          	addi	x10,x0,20
+  400688:	00150513          	addi	x10,x10,1
+  40068c:	00c00593          	addi	x11,x0,12
+  400690:	0fc10617          	auipc	x12,0xfc10
+  400694:	97062603          	lw	x12,-1680(x12) # 10010000 <__DATA_BEGIN__>
+  400698:	00350693          	addi	x13,x10,3
+  40069c:	dcdff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4006a0:	01400513          	addi	x10,x0,20
+  4006a4:	00650513          	addi	x10,x10,6
+  4006a8:	00c00593          	addi	x11,x0,12
+  4006ac:	0fc10617          	auipc	x12,0xfc10
+  4006b0:	95462603          	lw	x12,-1708(x12) # 10010000 <__DATA_BEGIN__>
+  4006b4:	00c00693          	addi	x13,x0,12
+  4006b8:	00568693          	addi	x13,x13,5
+  4006bc:	df5ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  4006c0:	01400513          	addi	x10,x0,20
+  4006c4:	00a50513          	addi	x10,x10,10
+  4006c8:	00c00593          	addi	x11,x0,12
+  4006cc:	0fc10617          	auipc	x12,0xfc10
+  4006d0:	93462603          	lw	x12,-1740(x12) # 10010000 <__DATA_BEGIN__>
+  4006d4:	00c00693          	addi	x13,x0,12
+  4006d8:	00568693          	addi	x13,x13,5
+  4006dc:	dd5ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  4006e0:	01400513          	addi	x10,x0,20
+  4006e4:	00650513          	addi	x10,x10,6
+  4006e8:	00c00593          	addi	x11,x0,12
+  4006ec:	0fc10617          	auipc	x12,0xfc10
+  4006f0:	91462603          	lw	x12,-1772(x12) # 10010000 <__DATA_BEGIN__>
+  4006f4:	00350693          	addi	x13,x10,3
+  4006f8:	d71ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4006fc:	01400513          	addi	x10,x0,20
+  400700:	00650513          	addi	x10,x10,6
+  400704:	00c00593          	addi	x11,x0,12
+  400708:	00558593          	addi	x11,x11,5
+  40070c:	0fc10617          	auipc	x12,0xfc10
+  400710:	8f462603          	lw	x12,-1804(x12) # 10010000 <__DATA_BEGIN__>
+  400714:	00350693          	addi	x13,x10,3
+  400718:	d51ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  40071c:	01400513          	addi	x10,x0,20
+  400720:	00c50513          	addi	x10,x10,12
+  400724:	00c00593          	addi	x11,x0,12
+  400728:	0fc10617          	auipc	x12,0xfc10
+  40072c:	8d862603          	lw	x12,-1832(x12) # 10010000 <__DATA_BEGIN__>
+  400730:	00c00693          	addi	x13,x0,12
+  400734:	00568693          	addi	x13,x13,5
+  400738:	d79ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  40073c:	01400513          	addi	x10,x0,20
+  400740:	00d50513          	addi	x10,x10,13
+  400744:	00c00593          	addi	x11,x0,12
+  400748:	0fc10617          	auipc	x12,0xfc10
+  40074c:	8b862603          	lw	x12,-1864(x12) # 10010000 <__DATA_BEGIN__>
+  400750:	00158693          	addi	x13,x11,1
+  400754:	d5dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400758:	01400513          	addi	x10,x0,20
+  40075c:	00e50513          	addi	x10,x10,14
+  400760:	00c00593          	addi	x11,x0,12
+  400764:	00258593          	addi	x11,x11,2
+  400768:	0fc10617          	auipc	x12,0xfc10
+  40076c:	89862603          	lw	x12,-1896(x12) # 10010000 <__DATA_BEGIN__>
+  400770:	00158693          	addi	x13,x11,1
+  400774:	d3dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400778:	01400513          	addi	x10,x0,20
+  40077c:	00f50513          	addi	x10,x10,15
+  400780:	00c00593          	addi	x11,x0,12
+  400784:	00458593          	addi	x11,x11,4
+  400788:	0fc10617          	auipc	x12,0xfc10
+  40078c:	87862603          	lw	x12,-1928(x12) # 10010000 <__DATA_BEGIN__>
+  400790:	00158693          	addi	x13,x11,1
+  400794:	d1dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400798:	01400513          	addi	x10,x0,20
+  40079c:	01050513          	addi	x10,x10,16
+  4007a0:	00c00593          	addi	x11,x0,12
+  4007a4:	0fc10617          	auipc	x12,0xfc10
+  4007a8:	85c62603          	lw	x12,-1956(x12) # 10010000 <__DATA_BEGIN__>
+  4007ac:	00c00693          	addi	x13,x0,12
+  4007b0:	00568693          	addi	x13,x13,5
+  4007b4:	cfdff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  4007b8:	01400513          	addi	x10,x0,20
+  4007bc:	01250513          	addi	x10,x10,18
+  4007c0:	00c00593          	addi	x11,x0,12
+  4007c4:	0fc10617          	auipc	x12,0xfc10
+  4007c8:	83c62603          	lw	x12,-1988(x12) # 10010000 <__DATA_BEGIN__>
+  4007cc:	00c00693          	addi	x13,x0,12
+  4007d0:	00568693          	addi	x13,x13,5
+  4007d4:	cddff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  4007d8:	01400513          	addi	x10,x0,20
+  4007dc:	01350513          	addi	x10,x10,19
+  4007e0:	00c00593          	addi	x11,x0,12
+  4007e4:	00558593          	addi	x11,x11,5
+  4007e8:	0fc10617          	auipc	x12,0xfc10
+  4007ec:	81862603          	lw	x12,-2024(x12) # 10010000 <__DATA_BEGIN__>
+  4007f0:	00350693          	addi	x13,x10,3
+  4007f4:	c75ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  4007f8:	01400513          	addi	x10,x0,20
+  4007fc:	01350513          	addi	x10,x10,19
+  400800:	00c00593          	addi	x11,x0,12
+  400804:	0fc0f617          	auipc	x12,0xfc0f
+  400808:	7fc62603          	lw	x12,2044(x12) # 10010000 <__DATA_BEGIN__>
+  40080c:	00350693          	addi	x13,x10,3
+  400810:	c59ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400814:	01400513          	addi	x10,x0,20
+  400818:	01450513          	addi	x10,x10,20
+  40081c:	00c00593          	addi	x11,x0,12
+  400820:	00358593          	addi	x11,x11,3
+  400824:	0fc0f617          	auipc	x12,0xfc0f
+  400828:	7dc62603          	lw	x12,2012(x12) # 10010000 <__DATA_BEGIN__>
+  40082c:	00250693          	addi	x13,x10,2
+  400830:	c39ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400834:	01400513          	addi	x10,x0,20
+  400838:	01650513          	addi	x10,x10,22
+  40083c:	00c00593          	addi	x11,x0,12
+  400840:	00458593          	addi	x11,x11,4
+  400844:	0fc0f617          	auipc	x12,0xfc0f
+  400848:	7bc62603          	lw	x12,1980(x12) # 10010000 <__DATA_BEGIN__>
+  40084c:	bf5ff0ef          	jal	x1,400440 <dibujar_punto>
+  400850:	00012083          	lw	x1,0(x2)
+  400854:	00410113          	addi	x2,x2,4
+  400858:	00008067          	jalr	x0,0(x1)
+
+0040085c <dibujar_escena_inicial>:
+  40085c:	fec10113          	addi	x2,x2,-20
+  400860:	00112023          	sw	x1,0(x2)
+  400864:	00812223          	sw	x8,4(x2)
+  400868:	00912423          	sw	x9,8(x2)
+  40086c:	01212623          	sw	x18,12(x2)
+  400870:	01312823          	sw	x19,16(x2)
+  400874:	00050413          	addi	x8,x10,0
+  400878:	00058493          	addi	x9,x11,0
+  40087c:	00060913          	addi	x18,x12,0
+  400880:	00068993          	addi	x19,x13,0
+  400884:	cf9ff0ef          	jal	x1,40057c <dibujar_marcadores>
+  400888:	00a00513          	addi	x10,x0,10
+  40088c:	00040593          	addi	x11,x8,0
+  400890:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  400894:	c65ff0ef          	jal	x1,4004f8 <pintar_paleta>
+  400898:	03500513          	addi	x10,x0,53
+  40089c:	00048593          	addi	x11,x9,0
+  4008a0:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4008a4:	c55ff0ef          	jal	x1,4004f8 <pintar_paleta>
+  4008a8:	00090513          	addi	x10,x18,0
+  4008ac:	00098593          	addi	x11,x19,0
+  4008b0:	80c1a603          	lw	x12,-2036(x3) # 1001000c <color_celeste>
+  4008b4:	b8dff0ef          	jal	x1,400440 <dibujar_punto>
+  4008b8:	00012083          	lw	x1,0(x2)
+  4008bc:	00412403          	lw	x8,4(x2)
+  4008c0:	00812483          	lw	x9,8(x2)
+  4008c4:	00c12903          	lw	x18,12(x2)
+  4008c8:	01012983          	lw	x19,16(x2)
+  4008cc:	01410113          	addi	x2,x2,20
+  4008d0:	00008067          	jalr	x0,0(x1)
+
+004008d4 <dibujar_pantalla_fin>:
+  4008d4:	ff810113          	addi	x2,x2,-8
+  4008d8:	00112023          	sw	x1,0(x2)
+  4008dc:	00812223          	sw	x8,4(x2)
+  4008e0:	00050413          	addi	x8,x10,0
+  4008e4:	00100293          	addi	x5,x0,1
+  4008e8:	04541863          	bne	x8,x5,400938 <.fin_digito_2>
+
+004008ec <.fin_digito_1>:
+  4008ec:	02100513          	addi	x10,x0,33
+  4008f0:	00500593          	addi	x11,x0,5
+  4008f4:	00158593          	addi	x11,x11,1
+  4008f8:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  4008fc:	b45ff0ef          	jal	x1,400440 <dibujar_punto>
+  400900:	02100513          	addi	x10,x0,33
+  400904:	00150513          	addi	x10,x10,1
+  400908:	00500593          	addi	x11,x0,5
+  40090c:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  400910:	00500693          	addi	x13,x0,5
+  400914:	00568693          	addi	x13,x13,5
+  400918:	b99ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  40091c:	02100513          	addi	x10,x0,33
+  400920:	00500593          	addi	x11,x0,5
+  400924:	00558593          	addi	x11,x11,5
+  400928:	8141a603          	lw	x12,-2028(x3) # 10010014 <color_morado>
+  40092c:	00250693          	addi	x13,x10,2
+  400930:	b39ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400934:	0a80006f          	jal	x0,4009dc <.fin_letra_p>
+
+00400938 <.fin_digito_2>:
+  400938:	02100513          	addi	x10,x0,33
+  40093c:	00500593          	addi	x11,x0,5
+  400940:	00158593          	addi	x11,x11,1
+  400944:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  400948:	af9ff0ef          	jal	x1,400440 <dibujar_punto>
+  40094c:	02100513          	addi	x10,x0,33
+  400950:	00150513          	addi	x10,x10,1
+  400954:	00500593          	addi	x11,x0,5
+  400958:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  40095c:	00250693          	addi	x13,x10,2
+  400960:	b09ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400964:	02100513          	addi	x10,x0,33
+  400968:	00450513          	addi	x10,x10,4
+  40096c:	00500593          	addi	x11,x0,5
+  400970:	00158593          	addi	x11,x11,1
+  400974:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  400978:	ac9ff0ef          	jal	x1,400440 <dibujar_punto>
+  40097c:	02100513          	addi	x10,x0,33
+  400980:	00350513          	addi	x10,x10,3
+  400984:	00500593          	addi	x11,x0,5
+  400988:	00258593          	addi	x11,x11,2
+  40098c:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  400990:	ab1ff0ef          	jal	x1,400440 <dibujar_punto>
+  400994:	02100513          	addi	x10,x0,33
+  400998:	00250513          	addi	x10,x10,2
+  40099c:	00500593          	addi	x11,x0,5
+  4009a0:	00358593          	addi	x11,x11,3
+  4009a4:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4009a8:	a99ff0ef          	jal	x1,400440 <dibujar_punto>
+  4009ac:	02100513          	addi	x10,x0,33
+  4009b0:	00150513          	addi	x10,x10,1
+  4009b4:	00500593          	addi	x11,x0,5
+  4009b8:	00458593          	addi	x11,x11,4
+  4009bc:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4009c0:	a81ff0ef          	jal	x1,400440 <dibujar_punto>
+  4009c4:	02100513          	addi	x10,x0,33
+  4009c8:	00500593          	addi	x11,x0,5
+  4009cc:	00558593          	addi	x11,x11,5
+  4009d0:	8101a603          	lw	x12,-2032(x3) # 10010010 <color_naranja>
+  4009d4:	00450693          	addi	x13,x10,4
+  4009d8:	a91ff0ef          	jal	x1,400468 <dibujar_linea_h>
+
+004009dc <.fin_letra_p>:
+  4009dc:	01a00513          	addi	x10,x0,26
+  4009e0:	00500593          	addi	x11,x0,5
+  4009e4:	0fc0f617          	auipc	x12,0xfc0f
+  4009e8:	61c62603          	lw	x12,1564(x12) # 10010000 <__DATA_BEGIN__>
+  4009ec:	00500693          	addi	x13,x0,5
+  4009f0:	00568693          	addi	x13,x13,5
+  4009f4:	abdff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  4009f8:	01a00513          	addi	x10,x0,26
+  4009fc:	00450513          	addi	x10,x10,4
+  400a00:	00500593          	addi	x11,x0,5
+  400a04:	00158593          	addi	x11,x11,1
+  400a08:	0fc0f617          	auipc	x12,0xfc0f
+  400a0c:	5f862603          	lw	x12,1528(x12) # 10010000 <__DATA_BEGIN__>
+  400a10:	00258693          	addi	x13,x11,2
+  400a14:	a9dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400a18:	01a00513          	addi	x10,x0,26
+  400a1c:	00150513          	addi	x10,x10,1
+  400a20:	00500593          	addi	x11,x0,5
+  400a24:	00358593          	addi	x11,x11,3
+  400a28:	0fc0f617          	auipc	x12,0xfc0f
+  400a2c:	5d862603          	lw	x12,1496(x12) # 10010000 <__DATA_BEGIN__>
+  400a30:	00250693          	addi	x13,x10,2
+  400a34:	a35ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400a38:	01a00513          	addi	x10,x0,26
+  400a3c:	00150513          	addi	x10,x10,1
+  400a40:	00500593          	addi	x11,x0,5
+  400a44:	0fc0f617          	auipc	x12,0xfc0f
+  400a48:	5bc62603          	lw	x12,1468(x12) # 10010000 <__DATA_BEGIN__>
+  400a4c:	00350693          	addi	x13,x10,3
+  400a50:	a19ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400a54:	01500513          	addi	x10,x0,21
+  400a58:	01000593          	addi	x11,x0,16
+  400a5c:	0fc0f617          	auipc	x12,0xfc0f
+  400a60:	5a462603          	lw	x12,1444(x12) # 10010000 <__DATA_BEGIN__>
+  400a64:	00258693          	addi	x13,x11,2
+  400a68:	a49ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400a6c:	01500513          	addi	x10,x0,21
+  400a70:	00150513          	addi	x10,x10,1
+  400a74:	01000593          	addi	x11,x0,16
+  400a78:	00358593          	addi	x11,x11,3
+  400a7c:	0fc0f617          	auipc	x12,0xfc0f
+  400a80:	58462603          	lw	x12,1412(x12) # 10010000 <__DATA_BEGIN__>
+  400a84:	00158693          	addi	x13,x11,1
+  400a88:	a29ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400a8c:	01500513          	addi	x10,x0,21
+  400a90:	00250513          	addi	x10,x10,2
+  400a94:	01000593          	addi	x11,x0,16
+  400a98:	00558593          	addi	x11,x11,5
+  400a9c:	0fc0f617          	auipc	x12,0xfc0f
+  400aa0:	56462603          	lw	x12,1380(x12) # 10010000 <__DATA_BEGIN__>
+  400aa4:	99dff0ef          	jal	x1,400440 <dibujar_punto>
+  400aa8:	01500513          	addi	x10,x0,21
+  400aac:	00350513          	addi	x10,x10,3
+  400ab0:	01000593          	addi	x11,x0,16
+  400ab4:	00358593          	addi	x11,x11,3
+  400ab8:	0fc0f617          	auipc	x12,0xfc0f
+  400abc:	54862603          	lw	x12,1352(x12) # 10010000 <__DATA_BEGIN__>
+  400ac0:	00158693          	addi	x13,x11,1
+  400ac4:	9edff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400ac8:	01500513          	addi	x10,x0,21
+  400acc:	00450513          	addi	x10,x10,4
+  400ad0:	01000593          	addi	x11,x0,16
+  400ad4:	00558593          	addi	x11,x11,5
+  400ad8:	0fc0f617          	auipc	x12,0xfc0f
+  400adc:	52862603          	lw	x12,1320(x12) # 10010000 <__DATA_BEGIN__>
+  400ae0:	961ff0ef          	jal	x1,400440 <dibujar_punto>
+  400ae4:	01500513          	addi	x10,x0,21
+  400ae8:	00550513          	addi	x10,x10,5
+  400aec:	01000593          	addi	x11,x0,16
+  400af0:	00358593          	addi	x11,x11,3
+  400af4:	0fc0f617          	auipc	x12,0xfc0f
+  400af8:	50c62603          	lw	x12,1292(x12) # 10010000 <__DATA_BEGIN__>
+  400afc:	00158693          	addi	x13,x11,1
+  400b00:	9b1ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400b04:	01500513          	addi	x10,x0,21
+  400b08:	00650513          	addi	x10,x10,6
+  400b0c:	01000593          	addi	x11,x0,16
+  400b10:	0fc0f617          	auipc	x12,0xfc0f
+  400b14:	4f062603          	lw	x12,1264(x12) # 10010000 <__DATA_BEGIN__>
+  400b18:	00258693          	addi	x13,x11,2
+  400b1c:	995ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400b20:	01500513          	addi	x10,x0,21
+  400b24:	00850513          	addi	x10,x10,8
+  400b28:	01000593          	addi	x11,x0,16
+  400b2c:	0fc0f617          	auipc	x12,0xfc0f
+  400b30:	4d462603          	lw	x12,1236(x12) # 10010000 <__DATA_BEGIN__>
+  400b34:	00450693          	addi	x13,x10,4
+  400b38:	931ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400b3c:	01500513          	addi	x10,x0,21
+  400b40:	00850513          	addi	x10,x10,8
+  400b44:	00250513          	addi	x10,x10,2
+  400b48:	01000593          	addi	x11,x0,16
+  400b4c:	0fc0f617          	auipc	x12,0xfc0f
+  400b50:	4b462603          	lw	x12,1204(x12) # 10010000 <__DATA_BEGIN__>
+  400b54:	00558693          	addi	x13,x11,5
+  400b58:	959ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400b5c:	01500513          	addi	x10,x0,21
+  400b60:	00850513          	addi	x10,x10,8
+  400b64:	01000593          	addi	x11,x0,16
+  400b68:	00558593          	addi	x11,x11,5
+  400b6c:	0fc0f617          	auipc	x12,0xfc0f
+  400b70:	49462603          	lw	x12,1172(x12) # 10010000 <__DATA_BEGIN__>
+  400b74:	00450693          	addi	x13,x10,4
+  400b78:	8f1ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400b7c:	01500513          	addi	x10,x0,21
+  400b80:	00e50513          	addi	x10,x10,14
+  400b84:	01000593          	addi	x11,x0,16
+  400b88:	0fc0f617          	auipc	x12,0xfc0f
+  400b8c:	47862603          	lw	x12,1144(x12) # 10010000 <__DATA_BEGIN__>
+  400b90:	00558693          	addi	x13,x11,5
+  400b94:	91dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400b98:	01500513          	addi	x10,x0,21
+  400b9c:	00e50513          	addi	x10,x10,14
+  400ba0:	00150513          	addi	x10,x10,1
+  400ba4:	01000593          	addi	x11,x0,16
+  400ba8:	0fc0f617          	auipc	x12,0xfc0f
+  400bac:	45862603          	lw	x12,1112(x12) # 10010000 <__DATA_BEGIN__>
+  400bb0:	00158693          	addi	x13,x11,1
+  400bb4:	8fdff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400bb8:	01500513          	addi	x10,x0,21
+  400bbc:	00e50513          	addi	x10,x10,14
+  400bc0:	00250513          	addi	x10,x10,2
+  400bc4:	01000593          	addi	x11,x0,16
+  400bc8:	00258593          	addi	x11,x11,2
+  400bcc:	0fc0f617          	auipc	x12,0xfc0f
+  400bd0:	43462603          	lw	x12,1076(x12) # 10010000 <__DATA_BEGIN__>
+  400bd4:	00158693          	addi	x13,x11,1
+  400bd8:	8d9ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400bdc:	01500513          	addi	x10,x0,21
+  400be0:	00e50513          	addi	x10,x10,14
+  400be4:	00350513          	addi	x10,x10,3
+  400be8:	01000593          	addi	x11,x0,16
+  400bec:	00458593          	addi	x11,x11,4
+  400bf0:	0fc0f617          	auipc	x12,0xfc0f
+  400bf4:	41062603          	lw	x12,1040(x12) # 10010000 <__DATA_BEGIN__>
+  400bf8:	00158693          	addi	x13,x11,1
+  400bfc:	8b5ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400c00:	01500513          	addi	x10,x0,21
+  400c04:	00e50513          	addi	x10,x10,14
+  400c08:	00450513          	addi	x10,x10,4
+  400c0c:	01000593          	addi	x11,x0,16
+  400c10:	0fc0f617          	auipc	x12,0xfc0f
+  400c14:	3f062603          	lw	x12,1008(x12) # 10010000 <__DATA_BEGIN__>
+  400c18:	00558693          	addi	x13,x11,5
+  400c1c:	895ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400c20:	01500513          	addi	x10,x0,21
+  400c24:	01450513          	addi	x10,x10,20
+  400c28:	01000593          	addi	x11,x0,16
+  400c2c:	0fc0f617          	auipc	x12,0xfc0f
+  400c30:	3d462603          	lw	x12,980(x12) # 10010000 <__DATA_BEGIN__>
+  400c34:	00450693          	addi	x13,x10,4
+  400c38:	831ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400c3c:	01500513          	addi	x10,x0,21
+  400c40:	01450513          	addi	x10,x10,20
+  400c44:	01000593          	addi	x11,x0,16
+  400c48:	0fc0f617          	auipc	x12,0xfc0f
+  400c4c:	3b862603          	lw	x12,952(x12) # 10010000 <__DATA_BEGIN__>
+  400c50:	00158693          	addi	x13,x11,1
+  400c54:	85dff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400c58:	01500513          	addi	x10,x0,21
+  400c5c:	01450513          	addi	x10,x10,20
+  400c60:	01000593          	addi	x11,x0,16
+  400c64:	00258593          	addi	x11,x11,2
+  400c68:	0fc0f617          	auipc	x12,0xfc0f
+  400c6c:	39862603          	lw	x12,920(x12) # 10010000 <__DATA_BEGIN__>
+  400c70:	00250693          	addi	x13,x10,2
+  400c74:	ff4ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400c78:	01500513          	addi	x10,x0,21
+  400c7c:	01450513          	addi	x10,x10,20
+  400c80:	00250513          	addi	x10,x10,2
+  400c84:	01000593          	addi	x11,x0,16
+  400c88:	00358593          	addi	x11,x11,3
+  400c8c:	0fc0f617          	auipc	x12,0xfc0f
+  400c90:	37462603          	lw	x12,884(x12) # 10010000 <__DATA_BEGIN__>
+  400c94:	00150693          	addi	x13,x10,1
+  400c98:	fd0ff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400c9c:	01500513          	addi	x10,x0,21
+  400ca0:	01450513          	addi	x10,x10,20
+  400ca4:	00450513          	addi	x10,x10,4
+  400ca8:	01000593          	addi	x11,x0,16
+  400cac:	00358593          	addi	x11,x11,3
+  400cb0:	0fc0f617          	auipc	x12,0xfc0f
+  400cb4:	35062603          	lw	x12,848(x12) # 10010000 <__DATA_BEGIN__>
+  400cb8:	00258693          	addi	x13,x11,2
+  400cbc:	ff4ff0ef          	jal	x1,4004b0 <dibujar_linea_v>
+  400cc0:	01500513          	addi	x10,x0,21
+  400cc4:	01450513          	addi	x10,x10,20
+  400cc8:	01000593          	addi	x11,x0,16
+  400ccc:	00558593          	addi	x11,x11,5
+  400cd0:	0fc0f617          	auipc	x12,0xfc0f
+  400cd4:	33062603          	lw	x12,816(x12) # 10010000 <__DATA_BEGIN__>
+  400cd8:	00450693          	addi	x13,x10,4
+  400cdc:	f8cff0ef          	jal	x1,400468 <dibujar_linea_h>
+  400ce0:	00012083          	lw	x1,0(x2)
+  400ce4:	00412403          	lw	x8,4(x2)
+  400ce8:	00810113          	addi	x2,x2,8
+  400cec:	00008067          	jalr	x0,0(x1)
+
+00400cf0 <mover_pelota>:
+  400cf0:	ffc10113          	addi	x2,x2,-4
+  400cf4:	00112023          	sw	x1,0(x2)
+  400cf8:	000b0513          	addi	x10,x22,0
+  400cfc:	000b8593          	addi	x11,x23,0
+  400d00:	f60ff0ef          	jal	x1,400460 <borrar_punto>
+  400d04:	012b0b33          	add	x22,x22,x18
+  400d08:	fff00293          	addi	x5,x0,-1
+  400d0c:	005989b3          	add	x19,x19,x5
+  400d10:	01304863          	blt	x0,x19,400d20 <.pelota_pintar>
+
+00400d14 <.pelota_mover_y>:
+  400d14:	8281a283          	lw	x5,-2008(x3) # 10010028 <direccion_bola_y>
+  400d18:	005b8bb3          	add	x23,x23,x5
+  400d1c:	8241a983          	lw	x19,-2012(x3) # 10010024 <velocidad_bola_y>
+
+00400d20 <.pelota_pintar>:
+  400d20:	000b0513          	addi	x10,x22,0
+  400d24:	000b8593          	addi	x11,x23,0
+  400d28:	80c1a603          	lw	x12,-2036(x3) # 1001000c <color_celeste>
+  400d2c:	f14ff0ef          	jal	x1,400440 <dibujar_punto>
+  400d30:	00012083          	lw	x1,0(x2)
+  400d34:	00410113          	addi	x2,x2,4
+  400d38:	00008067          	jalr	x0,0(x1)
+
+00400d3c <anotar_punto>:
+  400d3c:	00100293          	addi	x5,x0,1
+  400d40:	00550e63          	beq	x10,x5,400d5c <.anotar_j1>
+
+00400d44 <.anotar_j2>:
+  400d44:	8301a283          	lw	x5,-2000(x3) # 10010030 <p2_score>
+  400d48:	00128293          	addi	x5,x5,1
+  400d4c:	8251a823          	sw	x5,-2000(x3) # 10010030 <p2_score>
+  400d50:	00100293          	addi	x5,x0,1
+  400d54:	8251a023          	sw	x5,-2016(x3) # 10010020 <direccion_bola_x>
+  400d58:	01c0006f          	jal	x0,400d74 <determinar_ganador>
+
+00400d5c <.anotar_j1>:
+  400d5c:	82c1a283          	lw	x5,-2004(x3) # 1001002c <p1_score>
+  400d60:	00128293          	addi	x5,x5,1
+  400d64:	8251a623          	sw	x5,-2004(x3) # 1001002c <p1_score>
+  400d68:	fff00293          	addi	x5,x0,-1
+  400d6c:	8251a023          	sw	x5,-2016(x3) # 10010020 <direccion_bola_x>
+  400d70:	0040006f          	jal	x0,400d74 <determinar_ganador>
+
+00400d74 <determinar_ganador>:
+  400d74:	00a00313          	addi	x6,x0,10
+  400d78:	82c1a283          	lw	x5,-2004(x3) # 1001002c <p1_score>
+  400d7c:	0062da63          	bge	x5,x6,400d90 <.ganador_j1>
+  400d80:	8301a283          	lw	x5,-2000(x3) # 10010030 <p2_score>
+  400d84:	0062da63          	bge	x5,x6,400d98 <.ganador_j2>
+  400d88:	00000513          	addi	x10,x0,0
+  400d8c:	00008067          	jalr	x0,0(x1)
+
+00400d90 <.ganador_j1>:
+  400d90:	00100513          	addi	x10,x0,1
+  400d94:	00008067          	jalr	x0,0(x1)
+
+00400d98 <.ganador_j2>:
+  400d98:	00200513          	addi	x10,x0,2
+  400d9c:	00008067          	jalr	x0,0(x1)
+
+00400da0 <reiniciar_marcador>:
+  400da0:	8201a623          	sw	x0,-2004(x3) # 1001002c <p1_score>
+  400da4:	8201a823          	sw	x0,-2000(x3) # 10010030 <p2_score>
+  400da8:	00008067          	jalr	x0,0(x1)
+
+00400dac <reproducir_sonido_punto>:
+  400dac:	05000513          	addi	x10,x0,80
+  400db0:	12c00593          	addi	x11,x0,300
+  400db4:	07900613          	addi	x12,x0,121
+  400db8:	07f00693          	addi	x13,x0,127
+  400dbc:	01f00893          	addi	x17,x0,31
+  400dc0:	00000073          	ecall
+  400dc4:	00008067          	jalr	x0,0(x1)

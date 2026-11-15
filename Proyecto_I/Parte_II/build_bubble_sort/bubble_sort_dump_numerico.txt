@@ -1,0 +1,52 @@
+
+build/bubble_sort.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+000100f8 <_Z10bubbleSortPii>:
+   100f8:	00100793          	addi	x15,x0,1
+   100fc:	06b7d263          	bge	x15,x11,10160 <_Z10bubbleSortPii+0x68>
+   10100:	ffc50613          	addi	x12,x10,-4
+   10104:	00259793          	slli	x15,x11,0x2
+   10108:	00f60633          	add	x12,x12,x15
+   1010c:	fff58313          	addi	x6,x11,-1
+   10110:	00000893          	addi	x17,x0,0
+   10114:	00100813          	addi	x16,x0,1
+   10118:	03c0006f          	jal	x0,10154 <_Z10bubbleSortPii+0x5c>
+   1011c:	00478793          	addi	x15,x15,4
+   10120:	02c78063          	beq	x15,x12,10140 <_Z10bubbleSortPii+0x48>
+   10124:	0007a703          	lw	x14,0(x15)
+   10128:	0047a683          	lw	x13,4(x15)
+   1012c:	fee6d8e3          	bge	x13,x14,1011c <_Z10bubbleSortPii+0x24>
+   10130:	00d7a023          	sw	x13,0(x15)
+   10134:	00e7a223          	sw	x14,4(x15)
+   10138:	00080593          	addi	x11,x16,0
+   1013c:	fe1ff06f          	jal	x0,1011c <_Z10bubbleSortPii+0x24>
+   10140:	02058063          	beq	x11,x0,10160 <_Z10bubbleSortPii+0x68>
+   10144:	00188893          	addi	x17,x17,1
+   10148:	00688c63          	beq	x17,x6,10160 <_Z10bubbleSortPii+0x68>
+   1014c:	ffc60613          	addi	x12,x12,-4
+   10150:	00688863          	beq	x17,x6,10160 <_Z10bubbleSortPii+0x68>
+   10154:	00050793          	addi	x15,x10,0
+   10158:	00000593          	addi	x11,x0,0
+   1015c:	fc9ff06f          	jal	x0,10124 <_Z10bubbleSortPii+0x2c>
+   10160:	00008067          	jalr	x0,0(x1)
+
+00010164 <main>:
+   10164:	ff010113          	addi	x2,x2,-16
+   10168:	00112623          	sw	x1,12(x2)
+   1016c:	00500593          	addi	x11,x0,5
+   10170:	00001517          	auipc	x10,0x1
+   10174:	e9050513          	addi	x10,x10,-368 # 11000 <arreglo>
+   10178:	f81ff0ef          	jal	x1,100f8 <_Z10bubbleSortPii>
+   1017c:	00000513          	addi	x10,x0,0
+   10180:	00c12083          	lw	x1,12(x2)
+   10184:	01010113          	addi	x2,x2,16
+   10188:	00008067          	jalr	x0,0(x1)
+
+0001018c <_start>:
+   1018c:	ff010113          	addi	x2,x2,-16
+   10190:	00112623          	sw	x1,12(x2)
+   10194:	fd1ff0ef          	jal	x1,10164 <main>
+   10198:	0000006f          	jal	x0,10198 <_start+0xc>
