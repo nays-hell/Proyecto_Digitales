@@ -11,6 +11,7 @@ module multiplicador (
     logic [63:0] multiplicador;
     logic [63:0] producto;
     logic [5:0] contador;
+    
 
     always_ff @(posedge clk) begin
         if (rst) begin
