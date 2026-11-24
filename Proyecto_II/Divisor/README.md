@@ -42,5 +42,3 @@ En Vivado / Questa: agregar `rtl/*.sv` como fuentes de diseño y `tb/*.sv` como 
 ## Hallazgo durante la verificación (etapa 7)
 Usar `Residuo[63]` como signo, como sugiere la figura, falla cuando el divisor es ≥ 2³¹: la resta se desborda en 64 bits (ej. 1 ÷ 0xFFFFFFFF daba Q = 1). Se corrigió tomando el préstamo de la ALU como bit 65 de signo (`rem_neg`). El detalle está en la sección 4 de la arquitectura.
 
-## Diferencia con la figura del enunciado
-El diagrama de flujo dice "33rd repetition" pero también "65 repetitions". El 65 viene de la versión de 64 bits del libro; para 32 bits son 33.
