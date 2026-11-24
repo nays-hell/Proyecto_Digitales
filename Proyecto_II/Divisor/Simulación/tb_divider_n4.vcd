@@ -1,0 +1,528 @@
+$date
+	Mon Nov 23 20:33:10 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_divider_n4 $end
+$var wire 4 ! remainder [3:0] $end
+$var wire 4 " quotient [3:0] $end
+$var wire 1 # done $end
+$var wire 1 $ busy $end
+$var reg 1 % clk $end
+$var reg 4 & dividend [3:0] $end
+$var reg 4 ' divisor [3:0] $end
+$var reg 1 ( rst_n $end
+$var reg 1 ) start $end
+$var integer 32 * errors [31:0] $end
+$var integer 32 + tests [31:0] $end
+$var reg 1 , trace $end
+$scope module dut $end
+$var wire 1 % clk $end
+$var wire 4 - dividend [3:0] $end
+$var wire 4 . divisor [3:0] $end
+$var wire 1 ( rst_n $end
+$var wire 1 ) start $end
+$var wire 4 / remainder [3:0] $end
+$var wire 1 0 rem_write $end
+$var wire 8 1 rem_q [7:0] $end
+$var wire 1 2 rem_neg $end
+$var wire 4 3 quotient [3:0] $end
+$var wire 1 4 q_shift $end
+$var wire 1 5 q_bit $end
+$var wire 1 6 load $end
+$var wire 1 # done $end
+$var wire 1 7 div_shift $end
+$var wire 8 8 div_q [7:0] $end
+$var wire 1 $ busy $end
+$var wire 8 9 alu_y [7:0] $end
+$var wire 1 : alu_op $end
+$var wire 1 ; alu_neg $end
+$scope module u_alu $end
+$var wire 8 < y [7:0] $end
+$var wire 1 : op $end
+$var wire 1 ; neg $end
+$var wire 9 = diff [8:0] $end
+$var wire 8 > b [7:0] $end
+$var wire 8 ? a [7:0] $end
+$upscope $end
+$scope module u_ctrl $end
+$var wire 1 % clk $end
+$var wire 1 ( rst_n $end
+$var wire 1 ) start $end
+$var wire 1 2 rem_neg $end
+$var wire 1 @ last $end
+$var reg 1 : alu_op $end
+$var reg 1 $ busy $end
+$var reg 3 A count [2:0] $end
+$var reg 1 B count_inc $end
+$var reg 1 7 div_shift $end
+$var reg 1 # done $end
+$var reg 1 6 load $end
+$var reg 3 C next [2:0] $end
+$var reg 1 5 q_bit $end
+$var reg 1 4 q_shift $end
+$var reg 1 0 rem_write $end
+$var reg 3 D state [2:0] $end
+$upscope $end
+$scope module u_divisor $end
+$var wire 1 % clk $end
+$var wire 4 E din [3:0] $end
+$var wire 1 6 load $end
+$var wire 1 ( rst_n $end
+$var wire 1 7 shift_r $end
+$var reg 8 F q [7:0] $end
+$upscope $end
+$scope module u_quotient $end
+$var wire 1 6 clear $end
+$var wire 1 % clk $end
+$var wire 1 5 q_bit $end
+$var wire 1 ( rst_n $end
+$var wire 1 4 shift_l $end
+$var reg 4 G q [3:0] $end
+$upscope $end
+$scope module u_remainder $end
+$var wire 1 % clk $end
+$var wire 8 H din_alu [7:0] $end
+$var wire 4 I din_load [3:0] $end
+$var wire 1 ; din_neg $end
+$var wire 1 6 load $end
+$var wire 1 ( rst_n $end
+$var wire 1 0 write $end
+$var reg 8 J q [7:0] $end
+$var reg 1 2 rem_neg $end
+$upscope $end
+$upscope $end
+$scope begin $ivl_for_loop0 $end
+$var integer 32 K a [31:0] $end
+$scope begin $ivl_for_loop1 $end
+$var integer 32 L b [31:0] $end
+$upscope $end
+$upscope $end
+$scope task run_div $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b0 L
+b0 K
+b0 J
+b0 I
+b0 H
+b0 G
+b0 F
+b0 E
+b0 D
+b0 C
+0B
+b0 A
+0@
+b0 ?
+b0 >
+b0 =
+b0 <
+0;
+0:
+b0 9
+b0 8
+07
+06
+05
+04
+b0 3
+02
+b0 1
+00
+b0 /
+b0 .
+b0 -
+1,
+b0 +
+b0 *
+0)
+0(
+b0 '
+b0 &
+0%
+0$
+0#
+b0 "
+b0 !
+$end
+#5000
+1%
+#10000
+0%
+#15000
+1%
+#20000
+1(
+0%
+#25000
+1%
+#30000
+b1 C
+16
+1)
+b10 '
+b10 .
+b10 E
+b111 &
+b111 -
+b111 I
+0%
+#35000
+1;
+b11100111 9
+b11100111 <
+b11100111 H
+b111 !
+b111 /
+b10 C
+10
+1$
+06
+b100000 8
+b100000 >
+b100000 F
+b111100111 =
+b111 1
+b111 ?
+b111 J
+b1 D
+1%
+#40000
+1$
+10
+b10 C
+0)
+0%
+#45000
+b11000111 9
+b11000111 <
+b11000111 H
+0;
+b11 C
+1$
+00
+b10 D
+12
+b11000111 =
+b11100111 1
+b11100111 ?
+b11100111 J
+1%
+#50000
+0%
+#55000
+b111 9
+b111 <
+b111 H
+b1 C
+1B
+17
+14
+10
+1:
+1$
+b11 D
+1%
+#60000
+0%
+#65000
+1;
+b10 C
+1$
+0B
+04
+07
+0:
+10
+b11110111 9
+b11110111 <
+b11110111 H
+b1 A
+b1 D
+02
+b111 1
+b111 ?
+b111 J
+b111110111 =
+b10000 8
+b10000 >
+b10000 F
+1%
+#70000
+0%
+#75000
+b11100111 9
+b11100111 <
+b11100111 H
+0;
+b11 C
+1$
+00
+12
+b11100111 =
+b11110111 1
+b11110111 ?
+b11110111 J
+b10 D
+1%
+#80000
+0%
+#85000
+b111 9
+b111 <
+b111 H
+b1 C
+1B
+17
+14
+10
+1:
+1$
+b11 D
+1%
+#90000
+0%
+#95000
+1;
+b11111111 9
+b11111111 <
+b11111111 H
+b10 C
+1$
+0B
+04
+07
+0:
+10
+b1000 8
+b1000 >
+b1000 F
+02
+b111111111 =
+b111 1
+b111 ?
+b111 J
+b10 A
+b1 D
+1%
+#100000
+0%
+#105000
+b11110111 9
+b11110111 <
+b11110111 H
+0;
+b11 C
+1$
+00
+b1111 !
+b1111 /
+b10 D
+12
+b11110111 =
+b11111111 1
+b11111111 ?
+b11111111 J
+1%
+#110000
+0%
+#115000
+b111 9
+b111 <
+b111 H
+b1 C
+1B
+17
+14
+10
+1:
+1$
+b11 D
+1%
+#120000
+0%
+#125000
+b10 C
+1$
+0B
+04
+07
+0:
+10
+b111 !
+b111 /
+b11 9
+b11 <
+b11 H
+b11 A
+b1 D
+02
+b111 1
+b111 ?
+b111 J
+b11 =
+b100 8
+b100 >
+b100 F
+1%
+#130000
+0%
+#135000
+b11111111 9
+b11111111 <
+b11111111 H
+1;
+b11 !
+b11 /
+b1 C
+1B
+17
+15
+14
+1$
+00
+b111111111 =
+b11 1
+b11 ?
+b11 J
+b10 D
+1%
+#140000
+0%
+#145000
+b1 9
+b1 <
+b1 H
+0;
+b10 C
+10
+1$
+0B
+05
+04
+07
+1@
+b100 A
+b1 D
+b1 "
+b1 3
+b1 G
+b1 =
+b10 8
+b10 >
+b10 F
+1%
+#150000
+0%
+#155000
+b11111111 9
+b11111111 <
+b11111111 H
+1;
+b1 !
+b1 /
+b100 C
+1B
+17
+15
+14
+1$
+00
+b111111111 =
+b1 1
+b1 ?
+b1 J
+b10 D
+1%
+#160000
+0%
+#165000
+b0 9
+b0 <
+b0 H
+0;
+b0 C
+1#
+0$
+0B
+05
+04
+07
+0@
+b101 A
+b100 D
+b11 "
+b11 3
+b11 G
+b0 =
+b1 8
+b1 >
+b1 F
+1%
+#170000
+b1 +
+0%
+#175000
+0#
+b0 D
+1%
+#180000
+0%
+#185000
+1%
+#190000
+$dumpoff
+bx L
+bx K
+bx J
+bx I
+bx H
+bx G
+bx F
+bx E
+bx D
+bx C
+xB
+bx A
+x@
+bx ?
+bx >
+bx =
+bx <
+x;
+x:
+bx 9
+bx 8
+x7
+x6
+x5
+x4
+bx 3
+x2
+bx 1
+x0
+bx /
+bx .
+bx -
+x,
+bx +
+bx *
+x)
+x(
+bx '
+bx &
+x%
+x$
+x#
+bx "
+bx !
+$end
+0%
