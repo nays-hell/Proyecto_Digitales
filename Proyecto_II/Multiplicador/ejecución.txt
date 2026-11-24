@@ -1,0 +1,4 @@
+# Multiplicador
+iverilog -g2012 -o multiplicador_sim.vvp multi.sv multiplicador_tb.sv
+vvp multiplicador_sim.vvp
+gtkwave multiplicador.vcd

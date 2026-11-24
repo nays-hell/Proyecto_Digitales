@@ -1,13 +1,13 @@
 `timescale  1n/1ps 
 
-module multiplier_tb;
+module multiplicador_tb;
 
     logic clk, reset;
     logic [31:0] A, B;
     logic [63:0] producto;
     logic        done;
 
-    multiplier uut (
+    multiplicador uut (
         .clk(clk),
         .reset(reset),
         .A(A),
@@ -34,8 +34,8 @@ module multiplier_tb;
     endtask
 
     initial begin
-        $dumpfile("multiplier.vcd");
-        $dumpvars(0, multiplier_tb);
+        $dumpfile("multiplicador.vcd");
+        $dumpvars(0, multiplicador_tb);
         clk = 0;
         reset = 0;
     
