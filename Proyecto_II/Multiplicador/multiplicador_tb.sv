@@ -1,35 +1,41 @@
-`timescale  1n/1ps 
+`timescale 1ns/1ps
 
 module multiplicador_tb;
 
-    logic clk, reset;
+    logic        clk, rst;
     logic [31:0] A, B;
-    logic [63:0] producto;
+    logic [63:0] C;
     logic        done;
+    int          errores = 0;
 
     multiplicador uut (
         .clk(clk),
-        .reset(reset),
+        .rst(rst),
         .A(A),
         .B(B),
-        .producto(producto),
+        .C(C),
         .done(done)
     );
 
     always #5 clk = ~clk;
 
-    task run_test(input [31:0] a, b);
+    task automatic run_test(input logic [31:0] a, b);
+        logic [63:0] esperado;
         begin
+            esperado = 64'(a) * 64'(b);
             A = a;
             B = b;
-            reset = 1;
+            rst = 1;
             @(posedge clk);
-            reset = 0;
-            wait(done);
+            #1 rst = 0;          // #1 evita la carrera con el flanco de reloj
+            wait (done);
             @(posedge clk);
-            $display("TEST: %0d x %0d = %0d (esperado: %0d) %s",
-             a, b, producto, (64'(a) * 64'(b)),
-            (producto == (64'(a) * 64'(b))) ? "PASSED" : "FAILED");
+            if (C === esperado)
+                $display("PASSED: %0d x %0d = %0d", a, b, C);
+            else begin
+                $display("FAILED: %0d x %0d = %0d (esperado %0d)", a, b, C, esperado);
+                errores++;
+            end
         end
     endtask
 
@@ -37,18 +43,20 @@ module multiplicador_tb;
         $dumpfile("multiplicador.vcd");
         $dumpvars(0, multiplicador_tb);
         clk = 0;
-        reset = 0;
-    
+        rst = 0;
 
-        // Test cases
         run_test(3, 5);
         run_test(10, 20);
         run_test(15, 25);
         run_test(100, 200);
+        run_test(0, 12345);
+        run_test(1, 1);
         run_test(12345678, 87654321);
-        run_test(4294967295, 4294967295); // Max unsigned 32-bit values
+        run_test(32'hFFFFFFFF, 1);
+        run_test(32'hFFFFFFFF, 32'hFFFFFFFF);   // máximo sin signo
 
-        $display("All tests completed.");
+        if (errores == 0) $display("Todas las pruebas PASARON.");
+        else              $display("Hubo %0d pruebas FALLIDAS.", errores);
         $finish;
     end
 

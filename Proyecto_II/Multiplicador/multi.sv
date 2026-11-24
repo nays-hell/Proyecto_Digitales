@@ -1,41 +1,43 @@
+
 module multiplicador (
-    input logic clk,
-    input logic rst,
-    input logic [31:0] A,
-    input logic [31:0] B,
-    output logic [63:0] C, //de 64 bits porque al multiplicar dos números de 32 bits, el resultado puede ser de hasta 64 bits
-    output logic done
+    input  logic        clk,
+    input  logic        rst,   // reset síncrono: carga A y B y reinicia el control
+    input  logic [31:0] A,     // multiplicando
+    input  logic [31:0] B,     // multiplicador
+    output logic [63:0] C,     // producto (válido cuando done = 1)
+    output logic        done
 );
 
-    logic [63:0] multiplicando; //guarda B
-    logic [63:0] multiplicador;
+    logic [63:0] multiplicando;
+    logic [31:0] multiplicador;
     logic [63:0] producto;
-    logic [5:0] contador;
-    
+    logic [5:0]  contador;
 
     always_ff @(posedge clk) begin
         if (rst) begin
-            multiplicando <= {32'b0, B}; //inicializa el multiplicando con B y rellena con ceros a la izquierda
-            multiplicador <= {32'b0, A}; //inicializa el multiplicador con A y rellena con ceros a la izquierda
-            producto <= 0; //inicializa el producto, contador y la finalización en 0
-            contador <= 0;
-            done <= 0;
-            C <= 0;
+            multiplicando <= {32'b0, A};
+            multiplicador <= B;
+            producto      <= 64'b0;
+            contador      <= 6'd0;
+            done          <= 1'b0;
+        end else if (!done) begin
+            // 1. Probar el LSB del multiplicador
+            if (multiplicador[0])
+                producto <= producto + multiplicando;   // 1a. sumar
 
-        end else if (done == 0) begin //si done es 0...
+            // 2. Desplazar multiplicando a la izquierda
+            multiplicando <= multiplicando << 1;
+            // 3. Desplazar multiplicador a la derecha
+            multiplicador <= multiplicador >> 1;
 
-            if (multiplicando[0] == 1) begin // si el lsb es 1, se suma el multiplicador al producto
-                producto <= producto + multiplicador;
-            end 
+            contador <= contador + 1'b1;
 
-            multiplicador <= multiplicador << 1;
-            multiplicando <= multiplicando >> 1;
-            contador <= contador + 1;
-
-            if (contador == 32) begin
-                done <= 1;
-                C <= producto;
-            end
+            // Iteración 32 (contador = 31): el producto queda listo en este flanco
+            if (contador == 6'd31)
+                done <= 1'b1;
         end
     end
+
+    assign C = producto;
+
 endmodule
