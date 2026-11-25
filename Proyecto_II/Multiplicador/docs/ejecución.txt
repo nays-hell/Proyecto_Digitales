@@ -1,7 +1,7 @@
 Entrar a la carpeta donde haya guardadp Multiplicador
 
 # Multiplicador
-iverilog -g2012 -o multiplicador_sim.vvp multi.sv multiplicador_tb.sv
-vvp multiplicador_sim.vvp
-gtkwave multiplicador.vcd
+iverilog -g2012 -o multiplier_sim.vvp multiplier_tb.sv multiplier.sv multiplicand_reg.sv multiplier_reg.sv product_reg.sv mult_alu.sv mult_control.sv
+vvp multiplier_sim.vvp
+gtkwave multiplier.vcd
 
