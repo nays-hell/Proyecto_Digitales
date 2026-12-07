@@ -1,0 +1,8 @@
+00000000  12300293  start:  li    t0, 0x123
+00000004  10502023  sw    t0, 0x100(x0)         # se ejecuta
+00000008  00100313  addi  t1, x0, 1             # se ejecuta (está en WB cuando falla el SW)
+0000000c  10602123  sw    t1, 0x102(x0)         # desalineado: no escribe (mem[0x100] sigue en 0x123)
+00000010  fe0008e3  beq   x0, x0, start         # en EX durante la falla: no debe redirigir
+00000014  00200393  addi  t2, x0, 2             # más joven: no debe ejecutarse
+00000018  10502223  sw    t0, 0x104(x0)         # más joven: no debe escribir
+0000001c  00100073  ebreak

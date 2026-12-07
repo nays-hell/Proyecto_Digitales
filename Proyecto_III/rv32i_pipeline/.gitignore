@@ -1,0 +1,6 @@
+build/tb_top.vvp
+build/obj_dir/
+build/random_*
+build/random_src/
+*.vcd
+__pycache__/

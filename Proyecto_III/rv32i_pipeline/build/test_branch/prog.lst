@@ -1,0 +1,98 @@
+00000000  00100293  li    t0, 1
+00000004  fff00313  li    t1, -1
+00000008  00100393  li    t2, 1
+0000000c  00728663  beq   t0, t2, ok0           # 1) BEQ tomado
+00000010  00140413  addi  s0, s0, 1
+00000014  00140413  addi  s0, s0, 1
+00000018  0014e493  ok0:    ori   s1, s1, 0x001
+0000001c  16628063  beq   t0, t1, bad           # 2) BEQ no tomado
+00000020  0024e493  ori   s1, s1, 0x002
+00000024  00629463  bne   t0, t1, ok2           # 3) BNE tomado
+00000028  00140413  addi  s0, s0, 1
+0000002c  0044e493  ok2:    ori   s1, s1, 0x004
+00000030  14729663  bne   t0, t2, bad           # 4) BNE no tomado
+00000034  0084e493  ori   s1, s1, 0x008
+00000038  00534463  blt   t1, t0, ok4           # 5) BLT tomado (-1 < 1)
+0000003c  00140413  addi  s0, s0, 1
+00000040  0104e493  ok4:    ori   s1, s1, 0x010
+00000044  1262cc63  blt   t0, t1, bad           # 6) BLT no tomado
+00000048  0204e493  ori   s1, s1, 0x020
+0000004c  0062d463  bge   t0, t1, ok6           # 7) BGE tomado (1 >= -1)
+00000050  00140413  addi  s0, s0, 1
+00000054  0404e493  ok6:    ori   s1, s1, 0x040
+00000058  12535263  bge   t1, t0, bad           # 8) BGE no tomado
+0000005c  0804e493  ori   s1, s1, 0x080
+00000060  0072d463  bge   t0, t2, ok8           # 9) BGE tomado por igualdad
+00000064  00140413  addi  s0, s0, 1
+00000068  1004e493  ok8:    ori   s1, s1, 0x100
+0000006c  0062e463  bltu  t0, t1, ok9           # 10) BLTU tomado (1 < 0xFFFFFFFF)
+00000070  00140413  addi  s0, s0, 1
+00000074  2004e493  ok9:    ori   s1, s1, 0x200
+00000078  10536263  bltu  t1, t0, bad           # 11) BLTU no tomado
+0000007c  4004e493  ori   s1, s1, 0x400
+00000080  00537463  bgeu  t1, t0, ok11          # 12) BGEU tomado
+00000084  00140413  addi  s0, s0, 1
+00000088  00001537  ok11:   li    a0, 0x800
+0000008c  80050513  ok11:   li    a0, 0x800
+00000090  00a4e4b3  or    s1, s1, a0
+00000094  0e62f463  bgeu  t0, t1, bad           # 13) BGEU no tomado
+00000098  00001537  li    a0, 0x1000
+0000009c  00050513  li    a0, 0x1000
+000000a0  00a4e4b3  or    s1, s1, a0
+000000a4  0072f463  bgeu  t0, t2, ok13          # 14) BGEU tomado por igualdad
+000000a8  00140413  addi  s0, s0, 1
+000000ac  00002537  ok13:   li    a0, 0x2000
+000000b0  00050513  ok13:   li    a0, 0x2000
+000000b4  00a4e4b3  or    s1, s1, a0
+000000b8  00700e13  addi  t3, x0, 7
+000000bc  00700e93  addi  t4, x0, 7
+000000c0  01de0463  beq   t3, t4, ok14          # 15) t4 desde EX/MEM, t3 desde MEM/WB
+000000c4  00140413  addi  s0, s0, 1
+000000c8  00004537  ok14:   li    a0, 0x4000
+000000cc  00050513  ok14:   li    a0, 0x4000
+000000d0  00a4e4b3  or    s1, s1, a0
+000000d4  31c02023  sw    t3, 0x300(x0)
+000000d8  30002f03  lw    t5, 0x300(x0)
+000000dc  01df0463  beq   t5, t4, ok15          # 16) load-use + branch
+000000e0  00140413  addi  s0, s0, 1
+000000e4  00008537  ok15:   li    a0, 0x8000
+000000e8  00050513  ok15:   li    a0, 0x8000
+000000ec  00a4e4b3  or    s1, s1, a0
+000000f0  00000593  li    a1, 0
+000000f4  054000ef  jal   ra, inc               # llamada
+000000f8  050000ef  jal   ra, inc
+000000fc  000002b7  ret2:   la    t0, tgt
+00000100  11028293  ret2:   la    t0, tgt
+00000104  00128067  jalr  x0, 1(t0)             # destino impar: el bit 0 se fuerza a 0
+00000108  00140413  addi  s0, s0, 1
+0000010c  00140413  addi  s0, s0, 1
+00000110  00000337  tgt:    la    t1, tgt2
+00000114  12030313  tgt:    la    t1, tgt2
+00000118  00030367  jalr  t1, 0(t1)             # rd = rs1: el enlace no afecta el destino
+0000011c  00140413  addi  s0, s0, 1
+00000120  000003b7  tgt2:   la    t2, tgt3
+00000124  13c38393  tgt2:   la    t2, tgt3
+00000128  30702223  sw    t2, 0x304(x0)
+0000012c  30402e03  lw    t3, 0x304(x0)
+00000130  000e0067  jalr  x0, 0(t3)             # load-use + JALR
+00000134  00140413  addi  s0, s0, 1
+00000138  3fc02823  sw    t3, 0x3F0(x0)         # ruta incorrecta: no debe escribir
+0000013c  0140006f  tgt3:   j     loop_init
+00000140  00000000  .word 0x00000000            # ilegal en la ruta incorrecta: sin error
+00000144  ffffffff  .word 0xFFFFFFFF
+00000148  00158593  inc:    addi  a1, a1, 1
+0000014c  00008067  ret
+00000150  00a00293  li    t0, 10
+00000154  00000613  li    a2, 0
+00000158  00560633  loop:   add   a2, a2, t0
+0000015c  fff28293  addi  t0, t0, -1
+00000160  fe029ce3  bnez  t0, loop
+00000164  30802823  sw    s0, 0x310(x0)         #@ mem[0x310] == 0
+00000168  30902a23  sw    s1, 0x314(x0)         #@ mem[0x314] == 0xFFFF
+0000016c  30b02c23  sw    a1, 0x318(x0)         #@ mem[0x318] == 2
+00000170  30c02e23  sw    a2, 0x31C(x0)         #@ mem[0x31C] == 55
+00000174  32102023  sw    ra, 0x320(x0)         #@ mem[0x320] == ret2
+00000178  00100073  ebreak
+0000017c  06440413  bad:    addi  s0, s0, 100
+00000180  30802823  sw    s0, 0x310(x0)
+00000184  00100073  ebreak

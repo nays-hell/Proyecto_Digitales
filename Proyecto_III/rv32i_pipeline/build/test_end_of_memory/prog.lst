@@ -1,0 +1,8 @@
+00000000  00300293  addi  t0, x0, 3
+00000004  7ed0006f  j     tail
+00000008  10602023  fin:    sw    t1, 0x100(x0)         #@ mem[0x100] == 3
+0000000c  00100073  ebreak
+00000ff0  00130313  tail:   addi  t1, t1, 1             # 0xFF0
+00000ff4  fff28293  addi  t0, t0, -1            # 0xFF4
+00000ff8  fe029ce3  bnez  t0, tail              # 0xFF8
+00000ffc  80cff06f  j     fin                   # 0xFFC

@@ -1,0 +1,5 @@
+00000000  04d00313  li    t1, 77
+00000004  10602023  sw    t1, 0x100(x0)
+00000008  10101303  lh    t1, 0x101(x0)         # desalineado: t1 conserva 77
+0000000c  00130393  addi  t2, t1, 1             # no debe ejecutarse
+00000010  00100073  ebreak

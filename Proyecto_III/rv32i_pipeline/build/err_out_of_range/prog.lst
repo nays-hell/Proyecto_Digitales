@@ -1,0 +1,7 @@
+00000000  000012b7  li    t0, 0x1000
+00000004  00028293  li    t0, 0x1000
+00000008  00500313  addi  t1, x0, 5
+0000000c  0e602e23  sw    t1, 0x0FC(x0)
+00000010  0002a303  lw    t1, 0(t0)             # fuera de rango: t1 conserva 5
+00000014  0e602c23  sw    t1, 0x0F8(x0)         # no debe ejecutarse
+00000018  00100073  ebreak

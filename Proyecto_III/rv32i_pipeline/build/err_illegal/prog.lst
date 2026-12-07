@@ -1,0 +1,6 @@
+00000000  00300293  addi  t0, x0, 3
+00000004  10502023  sw    t0, 0x100(x0)
+00000008  ffffffff  .word 0xFFFFFFFF            # ilegal: detiene
+0000000c  00400313  addi  t1, x0, 4             # no debe ejecutarse
+00000010  10602223  sw    t1, 0x104(x0)
+00000014  00100073  ebreak
